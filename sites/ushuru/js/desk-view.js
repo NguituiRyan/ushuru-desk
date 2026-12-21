@@ -20,9 +20,17 @@ export class DeskView {
   start() {
     const doc = this.doc;
     doc.querySelectorAll("[data-sample]").forEach((button) => {
-      button.addEventListener("click", () => this.state.loadSample(button.dataset.sample));
+      button.addEventListener("click", () => {
+        if (this.keepsFinalPack("Load this sample")) {
+          return;
+        }
+        this.state.loadSample(button.dataset.sample, { replaceFinal: true });
+      });
     });
     doc.querySelector("#new-desk").addEventListener("click", () => {
+      if (this.keepsFinalPack("Start over")) {
+        return;
+      }
       this.state.reset();
       this.state.changed();
     });
@@ -45,6 +53,22 @@ export class DeskView {
     this.buildRules();
     this.state.onChange(() => this.render());
     this.render();
+  }
+
+  /**
+   * Ask before a page button clears a final return pack. With no final pack, nothing is
+   * asked.
+   *
+   * :param what: The button's action, such as "Start over".
+   * :return: True when the visitor chose to keep the pack, so the button does nothing.
+   */
+  keepsFinalPack(what) {
+    const pack = this.state.pack;
+    if (!pack) {
+      return false;
+    }
+    const view = this.doc.defaultView || globalThis;
+    return !view.confirm(`Return pack ${pack.reference} is final. ${what} and clear it from this desk? Print or save it first if you need it.`);
   }
 
   /** Show a short message under the pack buttons. */

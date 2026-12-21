@@ -13,6 +13,7 @@ export const PRESENTATION_CSS = `
 .ns-rich :is(h1,h2,h3,h4,h5,h6){line-height:1.25;margin:.9em 0 .4em;font-size:1.15em}
 .ns-rich pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:10px;background:var(--ns-panelbg,#f5f6f8);border-radius:6px}
 .ns-rich a{color:var(--ns-primary,#2563eb);text-decoration:underline}
+.ns-link-host{color:var(--ns-muted,#666);font-size:.9em;overflow-wrap:anywhere}
 .ns-rich blockquote{margin:8px 0;padding-left:12px;border-left:3px solid var(--ns-border,#ddd)}
 .ns-table-scroll{overflow-x:auto;max-width:100%}
 .ns-rich table{width:100%;border-collapse:collapse;text-align:left;font-size:13px}
@@ -34,6 +35,35 @@ function safeLink(value) {
   try { const u = new URL(value); return ["https:", "http:", "mailto:"].includes(u.protocol) ? u.href : null; } catch { return null; }
 }
 
+// Hosts whose links show only their label: this page's own, the sites it works with and
+// the official sources it cites. Any other link shows where it goes next to its label, so
+// a model can't put "Pay on iTax" on a link to another site. A site edits this list.
+export const TRUSTED_LINK_HOSTS = ["ushuru-desk.vercel.app", "mbuyu-hr.vercel.app", "kra.go.ke"];
+
+/**
+ * The note shown after a link's label: " (host)" for a link outside TRUSTED_LINK_HOSTS,
+ * " (address)" for an email link, or "" when the label already names where it goes.
+ */
+export function linkNote(href, label, pageHost = globalThis.location?.host || "") {
+  let u;
+  try { u = new URL(href); } catch { return ""; }
+  const target = u.protocol === "mailto:" ? decodeURIComponent(u.pathname) : u.host;
+  if (!target || String(label).toLowerCase().includes(target.toLowerCase())) return "";
+  if (u.protocol !== "mailto:") {
+    const host = u.hostname.toLowerCase();
+    if (u.host === pageHost || TRUSTED_LINK_HOSTS.some((trusted) => host === trusted || host.endsWith(`.${trusted}`))) return "";
+  }
+  return ` (${target})`;
+}
+
+function linkHostNote(href, label) {
+  const note = linkNote(href, label);
+  if (!note) return null;
+  const span = node("span", note);
+  span.className = "ns-link-host";
+  return span;
+}
+
 function inline(el, text) {
   const re = /(`[^`\n]+`|\*\*[^*\n]+\*\*|\*[^*\n]+\*|\[([^\]\n]+)\]\(([^\s)]+)\))/g;
   let end = 0;
@@ -45,6 +75,8 @@ function inline(el, text) {
       const a = node(href ? "a" : "span", match[2]);
       if (href) { a.href = href; a.target = "_blank"; a.rel = "noopener noreferrer"; }
       el.append(a);
+      const note = href && linkHostNote(href, match[2]);
+      if (note) el.append(note);
     } else if (token.startsWith("`")) el.append(node("code", token.slice(1, -1)));
     else if (token.startsWith("**")) el.append(node("strong", token.slice(2, -2)));
     else el.append(node("em", token.slice(1, -1)));
@@ -132,6 +164,8 @@ export function renderSafeHtml(container, html) {
         const scroll = node("div"); scroll.className = "ns-table-scroll";
         scroll.append(el); target.append(scroll);
       } else target.append(el);
+      const note = tag === "a" && el.href && linkHostNote(el.href, el.textContent);
+      if (note) target.append(note);
     }
   };
   container.classList.add("ns-rich");

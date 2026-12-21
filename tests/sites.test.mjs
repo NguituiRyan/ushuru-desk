@@ -10,6 +10,9 @@ import { TaxEngine } from "../sites/ushuru/js/tax-engine.js";
 import { TaxRules } from "../sites/ushuru/js/tax-rules.js";
 import { parseHocon } from "../sites/ushuru/runtime/hocon.js";
 import { RemoteRegistry } from "../sites/ushuru/runtime/remote.js";
+import { LlmClient, MODEL_REPLY_ERRORS } from "../sites/ushuru/runtime/llm.js";
+import { linkNote } from "../sites/ushuru/runtime/cruse-render.js";
+import { HIDDEN_FRAME_TIMEOUT_MS } from "../sites/ushuru/runtime/action-transport.js";
 import { DeskState } from "../sites/ushuru/js/desk-state.js";
 import { SampleData } from "../sites/ushuru/js/sample-data.js";
 import { nextStep } from "../sites/ushuru/api/_lib/scripted-model.js";
@@ -276,7 +279,188 @@ test("the home page links to the guide and shows the real network URL", () => {
 
 test("every page a visitor can reach carries the Built by Rytrix credit", () => {
   const credit = `Built by <a href="https://rytrix.co.ke" target="_blank" rel="noopener">Rytrix</a>`;
-  for (const page of ["ushuru/index.html", "ushuru/404.html", GUIDE, "mbuyu-hr/index.html", "mbuyu-hr/404.html"]) {
+  for (const page of ["ushuru/index.html", "ushuru/404.html", GUIDE, "mbuyu-hr/index.html", "mbuyu-hr/404.html", "mbuyu-hr/examples/paye-caller/index.html"]) {
     assert.ok(read(page).includes(credit), `${page} has no Rytrix credit`);
   }
+});
+
+// A model reply the chat cannot use is said out loud, never shown as silence or as a
+// whole answer. Both sites run the same runtime copy.
+
+/** Read one streamed reply the way the runtime does, from the body a router sent. */
+async function readReply(text) {
+  const response = new Response(text, { status: 200 });
+  return new LlmClient({ baseUrl: "https://router.example/v1" })._readSse(response);
+}
+const chunk = (delta, finish = null) => `data: ${JSON.stringify({ choices: [{ index: 0, delta, finish_reason: finish }] })}\n\n`;
+
+test("a model reply with nothing readable says the model sent no answer", async () => {
+  const unreadable = [
+    "",
+    "data: {not json\n\ndata: nope\n\n",
+    "<!doctype html><html><body>Sign in to the Wi-Fi</body></html>",
+    JSON.stringify({ choices: [{ message: { role: "assistant", content: "Hi" }, finish_reason: "stop" }] }),
+    `data: ${JSON.stringify({ error: { message: "upstream failed" } })}\n\n`,
+  ];
+  for (const body of unreadable) {
+    await assert.rejects(readReply(body), { message: MODEL_REPLY_ERRORS.noAnswer });
+  }
+});
+
+test("a stream that stops with no finish reason and no [DONE] is reported as cut off", async () => {
+  await assert.rejects(readReply(chunk({ content: "The letter is genuine and you should pay KES" })), { message: MODEL_REPLY_ERRORS.cutOff });
+  const whole = await readReply(chunk({ content: "Net pay KES 103,618." }) + chunk({}, "stop") + "data: [DONE]\n\n");
+  assert.equal(whole.content, "Net pay KES 103,618.");
+  assert.equal(whole.finishReason, "stop");
+  // A last line with no line break after it still counts.
+  assert.equal((await readReply(chunk({ content: "Done." }) + "data: [DONE]")).content, "Done.");
+  assert.equal((await readReply(chunk({ content: "Done." }, "stop").trimEnd())).finishReason, "stop");
+  const tools = await readReply(chunk({ tool_calls: [{ index: 0, id: "c1", function: { name: "website_get_desk_state", arguments: "" } }] }) + chunk({}, "tool_calls"));
+  assert.equal(tools.toolCalls[0].function.arguments, "{}");
+});
+
+test("the chat shows the no-answer message for an empty turn, and both sites run the same runtime", () => {
+  const ui = read("ushuru/runtime/ui.js");
+  assert.match(ui, /if \(!clean && !surface && !\(Array\.isArray\(result\.privateData\) && result\.privateData\.length\)\) \{\s*addBubble\(msgs, "bot", "⚠️ " \+ MODEL_REPLY_ERRORS\.noAnswer\);/);
+  assert.match(ui, /aria-label="Message the assistant"/);
+  assert.match(ui, /info\.requestText\.length > 140 \? "…" : ""/);
+  for (const file of ["llm.js", "ui.js", "cruse-render.js", "action-transport.js", "README.md"]) {
+    assert.equal(read(`mbuyu-hr/runtime/${file}`), read(`ushuru/runtime/${file}`), file);
+  }
+});
+
+test("a final return pack is never replaced by a sample without the visitor's OK", () => {
+  const desk = new DeskState();
+  desk.loadSample("brian");
+  desk.computeReturn();
+  const pack = desk.finalisePack(90851, new Date("2027-02-01T09:30:00Z"));
+  // The assistant's load_sample goes through App.page.loadSample(id), with no options.
+  const refused = desk.loadSample("wanjiru");
+  assert.equal(refused.ok, false);
+  assert.match(refused.reason, /final, so nothing was loaded\. Start over first/);
+  assert.equal(desk.pack.reference, pack.reference);
+  assert.equal(desk.filer.sample, "brian");
+  // The page's sample button passes replaceFinal only after its confirm() says yes.
+  assert.equal(desk.loadSample("wanjiru", { replaceFinal: true }).ok, true);
+  assert.equal(desk.pack, null);
+  const view = read("ushuru/js/desk-view.js");
+  assert.match(view, /if \(this\.keepsFinalPack\("Load this sample"\)\) \{\s*return;\s*\}\s*this\.state\.loadSample\(button\.dataset\.sample, \{ replaceFinal: true \}\);/);
+  assert.match(view, /if \(this\.keepsFinalPack\("Start over"\)\) \{\s*return;\s*\}\s*this\.state\.reset\(\);/);
+  assert.match(view, /return !view\.confirm\(/);
+});
+
+test("the demo model answers a plain salary question from the PAYE code, and anything else with the menu only", () => {
+  const loaded = ["website_get_desk_state", { status: "succeeded", result: { filerLoaded: true, worksheet: { outcome: "tax_to_pay", balance: 90851, taxDue: 1, taxable: 1, payeDeducted: 1, findings: ["Brian's personal relief was given 2 times."] } } }];
+  const ask = nextStep(body("I earn 80,000 a month, what do I owe?", DESK_TOOLS, [loaded]));
+  assert.deepEqual(ask.call, { name: "relief_checker", args: { request: "What is the PAYE and net pay on a gross salary of KES 80,000 a month in 2026?" } });
+  assert.equal(nextStep(body("My salary is 1.2m a year", DESK_TOOLS, [loaded])).call.args.request, "What is the PAYE and net pay on a gross salary of KES 100,000 a month in 2026?");
+  // relief_checker works it out with compute_paye, the same code as kenya_paye.
+  const checker = ["website_get_tax_rules", "website_get_desk_state", "website_compute_paye"];
+  assert.deepEqual(nextStep(body(ask.call.args.request, checker)).call, { name: "website_compute_paye", args: { grossMonthly: 80000 } });
+  const paye = TaxEngine.monthlyPaye({ grossMonthly: 80000 });
+  const answer = nextStep(body(ask.call.args.request, checker, [["website_compute_paye", { status: "succeeded", result: paye }]])).say;
+  assert.match(answer, new RegExp(`PAYE KES ${Math.round(paye.deductions.paye).toLocaleString("en-KE")}`));
+  const reply = nextStep(body("I earn 80,000 a month, what do I owe?", DESK_TOOLS, [loaded, ["relief_checker", { cruse: 1, text: answer }]])).say;
+  assert.ok(reply.startsWith(answer));
+  assert.doesNotMatch(reply, /90,851|personal relief was given/);
+  // Off-script: the menu and the key note, never the loaded sample's result.
+  for (const offScript of ["Tell me a joke", "Can you book me a flight to Mombasa?"]) {
+    const menu = nextStep(body(offScript, DESK_TOOLS, [loaded])).say;
+    assert.match(menu, /Try one of these/);
+    assert.match(menu, /Add your own key in AI model settings for free-form questions\./);
+    assert.doesNotMatch(menu, /90,851|Tax still to pay|personal relief was given/);
+  }
+});
+
+test("money fields refuse dots between thousands, with a clear message", () => {
+  assert.throws(() => TaxEngine.shillings("1.000"), { message: '"1.000" has dots between thousands. Type 1,000 or 1000 instead.' });
+  assert.throws(() => TaxEngine.shillings("150.000.000"), /dots between thousands/);
+  assert.equal(TaxEngine.shillings("1,000"), 1000);
+  assert.equal(TaxEngine.shillings("KES 80,000"), 80000);
+  assert.equal(TaxEngine.shillings("12.50"), 13);
+  assert.equal(new DeskState().fillP9({ slot: 1, grossPay: "1.200.000" }).ok, false);
+});
+
+test("a link in a reply shows where it goes, unless it leads to this site, a partner or KRA", () => {
+  const page = "ushuru-desk.vercel.app";
+  assert.equal(linkNote("https://evil.example/pay", "Pay school fees securely", page), " (evil.example)");
+  assert.equal(linkNote("https://kra.go.ke.evil.example/", "KRA", page), " (kra.go.ke.evil.example)");
+  assert.equal(linkNote("mailto:thief@evil.example", "Contact KRA", page), " (thief@evil.example)");
+  assert.equal(linkNote("https://www.kra.go.ke/images/publications/PAYE-Brochure-2026.pdf", "KRA PAYE brochure", page), "");
+  assert.equal(linkNote("https://mbuyu-hr.vercel.app/", "Mbuyu Freight HR", page), "");
+  assert.equal(linkNote("https://ushuru-desk.vercel.app/kenya_paye", "the guide", page), "");
+  assert.equal(linkNote("https://evil.example/", "evil.example", page), "");
+});
+
+test("the rules header names the Finance Act 2026 it cites, and the final dialog's buttons use the page's styles", () => {
+  const home = read("ushuru/index.html");
+  assert.match(home, /as amended up to the Finance Act 2026/);
+  assert.ok(TaxRules.CATALOG.some((rule) => /Finance Act 2026/.test(rule.basis)));
+  const css = read("ushuru/assistant.css");
+  assert.match(css, /\.assistant-review button \{[^}]*background: var\(--green\); color: #fff;/);
+  assert.match(css, /\.assistant-review \.assistant-decline \{ background: #fff; color: var\(--green\); \}/);
+});
+
+// The example caller: the smallest site that calls kenya_paye, on Mbuyu's host.
+const EXAMPLE = "mbuyu-hr/examples/paye-caller/";
+
+test("the example caller adds exactly the guide's lines, and allows only Ushuru Desk", () => {
+  const hocon = parseHocon(read(`${EXAMPLE}paye_helper.hocon`));
+  assert.deepEqual(hocon.link_labels, parseHocon(`{${snippet("snippet-labels")}}`).link_labels);
+  const [agent] = hocon.tools;
+  assert.deepEqual(agent.tools, [PAYE_URL]);
+  const line = parseHocon(`{${snippet("snippet-agent").replace("...\n", "")}}`).instructions.split("\n").find((text) => text.includes("ask kenya_paye"));
+  assert.ok(agent.instructions.includes(line));
+  assert.ok(agent.instructions.includes("{partner_rules}"));
+  const manifest = JSON.parse(read(`${EXAMPLE}agent-manifest.json`));
+  const peers = JSON.parse(`{${snippet("snippet-manifest")}}`);
+  assert.deepEqual(manifest.allowed_peers, peers.allowed_peers);
+  assert.deepEqual(manifest.peer_policy, peers.peer_policy);
+  assert.equal(manifest.actions, undefined, "the example has no actions of its own");
+  // The built network is what the browser loads: one agent, whose only tool is the partner.
+  const built = JSON.parse(read(`${EXAMPLE}paye_helper.network.json`));
+  assert.deepEqual(built.tools.map((tool) => tool.name), ["paye_helper"]);
+  assert.deepEqual(built.tools[0].tools, [PAYE_URL]);
+  // Ushuru Desk is another origin, so the runtime shows its consent card.
+  const peer = RemoteRegistry.peerOf(PAYE_URL, "https://mbuyu-hr.vercel.app/examples/paye-caller/");
+  assert.equal(peer.folder, "https://ushuru-desk.vercel.app");
+  assert.notEqual(new URL(peer.folder).origin, "https://mbuyu-hr.vercel.app");
+});
+
+test("the example page boots the host's runtime, and its agent files are public", () => {
+  const page = read(`${EXAMPLE}index.html`);
+  assert.match(page, /<link rel="agent-manifest" href="\.\/agent-manifest\.json">/);
+  for (const [, href] of page.matchAll(/(?:href|src)="(\.\/[^"#]+)"/g)) {
+    assert.ok(existsSync(new URL(`${EXAMPLE}${href.slice(2)}`, SITES)), `${href} is missing`);
+  }
+  const app = read(`${EXAMPLE}app.js`);
+  assert.match(app, /new URL\("\.\.\/\.\.\/runtime\/", import\.meta\.url\)/);
+  assert.ok(existsSync(new URL("mbuyu-hr/runtime/index.js", SITES)));
+  const vercel = JSON.parse(read("mbuyu-hr/vercel.json"));
+  const cors = vercel.headers.filter((rule) => rule.headers.some((h) => h.key === "Access-Control-Allow-Origin" && h.value === "*")).map((rule) => rule.source);
+  for (const source of ["/examples/:example/agent-manifest.json", "/examples/:example/:network.network.json", "/examples/:example/agent-mcp.json", "/examples/:example/.well-known/:file"]) {
+    assert.ok(cors.includes(source), `${source} has no CORS rule`);
+  }
+  assert.match(read("ushuru/kenya_paye/index.html"), /href="https:\/\/mbuyu-hr\.vercel\.app\/examples\/paye-caller\/"/);
+});
+
+test("the demo model, as the example caller, asks kenya_paye with amounts only and passes on its answer", () => {
+  const tools = ["kenya_paye"];
+  assert.deepEqual(nextStep(body("My name is Jane Wanjiku, PIN A012345678Z. What is the PAYE and net pay on KES 150,000 a month?", tools)).call,
+    { name: "kenya_paye", args: { request: "What is the PAYE and net pay on a gross salary of KES 150,000 a month in 2026?" } });
+  assert.equal(nextStep(body("I earn 1.8m a year", tools)).call.args.request, "What is the PAYE and net pay on a gross salary of KES 150,000 a month in 2026?");
+  assert.deepEqual(nextStep(body("How much insurance relief can an employee get?", tools)).call, { name: "kenya_paye", args: { request: "How much insurance relief can an employee get in 2026?" } });
+  assert.match(nextStep(body("File my tax return for me.", tools)).say, /can't file returns/);
+  assert.match(nextStep(body("hello", tools)).say, /Add your own key in AI model settings for free-form questions/);
+  const answer = "On a gross salary of KES 150,000 a month in 2026: NSSF KES 6,480, housing levy KES 2,250, SHIF KES 4,125, PAYE KES 33,527. Net pay KES 103,618.";
+  assert.match(nextStep(body("PAYE on 150,000 a month?", tools, [["kenya_paye", { cruse: 1, text: answer }]])).say, /^Ushuru Desk's PAYE calculator says: On a gross salary/);
+  // The runtime hands a declined call back as plain text, not JSON.
+  const declined = body("PAYE on 150,000 a month?", tools, [["kenya_paye", ""]]);
+  declined.messages.at(-1).content = "The user declined to contact ushuru-desk.vercel.app. Proceed without it and note that to the user.";
+  assert.match(nextStep(declined).say, /did not answer: The user declined/);
+});
+
+test("a partner's hidden bridge frame gets 25 s before the runtime asks to open its window", () => {
+  assert.equal(HIDDEN_FRAME_TIMEOUT_MS, 25000);
+  assert.match(read("ushuru/runtime/action-transport.js"), /popup \? 120000 : HIDDEN_FRAME_TIMEOUT_MS\)/);
 });

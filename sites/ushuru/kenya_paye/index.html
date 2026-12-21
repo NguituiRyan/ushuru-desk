@@ -68,6 +68,7 @@
         <li><a href="/agent-manifest.json">agent-manifest.json</a> <span class="muted">the manifest</span></li>
         <li><a href="/bridge/bridge-actions.js">bridge-actions.js</a> <span class="muted">the shared actions</span></li>
         <li><a href="https://github.com/NguituiRyan/ushuru-desk/blob/main/sites/ushuru/kenya_paye.hocon" target="_blank" rel="noopener">kenya_paye.hocon</a> <span class="muted">source, on GitHub</span></li>
+        <li><a href="https://mbuyu-hr.vercel.app/examples/paye-caller/" target="_blank" rel="noopener">Payslip helper</a> <span class="muted">a whole example site that calls it</span></li>
       </ul>
     </aside>
 
@@ -145,6 +146,8 @@ node agentic-web/skills/agentify-website/scripts/check_partner.mjs https://ushur
         </div>
         <p class="small">Your copy of <code>runtime/</code> must be the current one from the skill: an older copy stops with "Duplicate website tool" when it reaches this network's shared actions. If your site sends a Content-Security-Policy, allow <code>https://ushuru-desk.vercel.app</code> in <code>connect-src</code> and <code>frame-src</code>.</p>
         <p class="small muted">The Stage 1 checker (<code>conformance/check_site.mjs</code>) checks a whole site: run it on <code>https://ushuru-desk.vercel.app/</code>, the site that publishes this network. <code>check_partner.mjs</code> above is the check for a network you call.</p>
+        <h3 id="example">A whole example site</h3>
+        <p class="small">The <a href="https://mbuyu-hr.vercel.app/examples/paye-caller/" target="_blank" rel="noopener">payslip helper</a> is the smallest complete site that calls this network: one page, one agent, the three changes above and nothing else. It is served from another origin than Ushuru Desk, as your site would be, so its visitors see the consent card. Its files are on <a href="https://github.com/NguituiRyan/ushuru-desk/tree/main/sites/mbuyu-hr/examples/paye-caller" target="_blank" rel="noopener">GitHub</a>: <code>index.html</code>, <code>app.js</code> (boots the runtime), <code>paye_helper.hocon</code> and <code>agent-manifest.json</code>, plus the network file the build makes from them.</p>
       </section>
 
       <section class="card" id="send" aria-labelledby="send-h">

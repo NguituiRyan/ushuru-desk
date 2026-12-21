@@ -86,6 +86,8 @@ A calling site adds three things, the same lines Mbuyu Freight HR uses ([mbuyu_h
 
 Its two actions, `compute_paye` and `get_tax_rules`, are read-only and shared through the action bridge with every site (`callerOrigins: ["*"]`), since they return only public rules and arithmetic. The caller's visitor sees a consent card before their browser contacts Ushuru Desk; the network then runs in that browser, on the caller's router and the visitor's key.
 
+**A whole example caller:** [`sites/mbuyu-hr/examples/paye-caller/`](sites/mbuyu-hr/examples/paye-caller/), live at https://mbuyu-hr.vercel.app/examples/paye-caller/. It is the smallest site that calls `kenya_paye`: one page (`index.html`), `app.js` that boots the reference runtime, one agent in `paye_helper.hocon` with the three lines above, and an `agent-manifest.json` that allows only Ushuru Desk. It lives on Mbuyu's host because the runtime shows the consent card only for a partner on another origin, as a real caller would be. `node scripts/build.mjs` builds its network, and with no key the host's scripted demo model answers. Locally: `node scripts/dev.mjs`, then http://127.0.0.1:8091/examples/paye-caller/.
+
 **Site actions** (the tax maths is done by the page's code, never by the model):
 
 | Action | Effect | What it does |
@@ -121,8 +123,9 @@ Its two actions, `compute_paye` and `get_tax_rules`, are read-only and shared th
 ```
 sites/ushuru/        Ushuru Desk: index.html, js/ (tax engine, desk state, iTax map), site-actions.js,
                      ushuru_desk.hocon, kenya_paye.hocon, kenya_paye/ (the network's guide page),
-                     api/demo (scripted model), runtime/ (reference, unedited)
-sites/mbuyu-hr/      Mbuyu Freight HR (fictional): payroll, staff, share codes, bridge/bridge-actions.js
+                     api/demo (scripted model), runtime/ (reference; edits listed in its README.md)
+sites/mbuyu-hr/      Mbuyu Freight HR (fictional): payroll, staff, share codes, bridge/bridge-actions.js,
+                     examples/paye-caller/ (the smallest site that calls kenya_paye)
 scripts/build.mjs    Builds and checks every network
 scripts/dev.mjs      Serves both sites locally (8090, 8091) with the production headers
 tests/               node --test: tax maths, privacy, share-code flow, demo model

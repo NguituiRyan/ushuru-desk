@@ -138,6 +138,8 @@ function intentOf(request) {
   if (/\b(net pay|take[- ]home)\b/.test(r) || (/\bpaye\b/.test(r) && /(a|per) month|monthly|salary/.test(r))) return "explain";
   if (/\b(insurance|premium|personal pension|mortgage|medical fund|disabilit)/.test(r) && /\d/.test(r)) return "reliefs";
   if (/\b(gross|paye|chargeable|tax charged)\b/.test(r) && /\d/.test(r)) return "fill";
+  // "I earn 80,000 a month, what do I owe?": one salary, not a P9.
+  if (/\b(earn\w*|salary|salaries|income|wages?|take[- ]home)\b/.test(r) && amountsIn(request).length) return "salary";
   if (/\b(itax|how (do|to) i file|filing|what do i (type|enter)|steps)\b/.test(r)) return "itax";
   if (/\b(why|explain|claim|relief|deduct|owe|refund)\b/.test(r)) return "explain";
   return "help";
@@ -163,7 +165,7 @@ function describeWorksheet(sheet) {
 
 // The page's status line and the runtime's MOCK LLM badge already say a script answers.
 const DEMO_NOTE = "";
-const HELP_NOTE = "\n\nThis is a scripted demo model, so it knows these requests only. Add your own key in AI model settings to ask anything.";
+const HELP_NOTE = "\n\nThis is a scripted demo model, so it knows these requests only. Add your own key in AI model settings for free-form questions.";
 
 /** The front agent of ushuru_desk. */
 function deskStep(tools, request, done) {
@@ -257,13 +259,22 @@ function deskStep(tools, request, done) {
     if (!final.result?.ok) return say(final.result?.reason || final.text);
     return say(`Done. Your return pack is final: **${final.result.reference}**. Print or save it from the page, then file on iTax before 30 April 2027.`);
   }
+  if (intent === "salary") {
+    // The monthly PAYE on one salary, from the same tested code as kenya_paye. A yearly
+    // figure counts as twelve months; a bare one as a month's pay.
+    const [first] = amountsIn(request);
+    const monthly = first.monthly || /\b(year|yearly|annual\w*|p\.?a\.?)\b/.test(request.toLowerCase()) ? Math.round(first.value / 12) : first.value;
+    const checker = doneWith(done, "relief_checker");
+    if (!checker) return call("relief_checker", { request: `What is the PAYE and net pay on a gross salary of KES ${monthly.toLocaleString("en-KE")} a month in 2026?` });
+    return say(`${checker.text}\n\nThat is the monthly PAYE on one salary. For your 2026 return, add your P9 on the page or say **Import my P9 from my employer**.`);
+  }
   if (intent === "explain") {
     const checker = doneWith(done, "relief_checker");
     if (!checker) return call("relief_checker", { request: `The visitor asks: ${request.slice(0, 300)}` });
     return say(`${checker.text}${DEMO_NOTE}`);
   }
-  const loaded = desk.filerLoaded ? `\n\nRight now: ${describeWorksheet(desk.worksheet).split("\n")[0]}` : "";
-  return say(`I can help you get your 2026 return ready. Try one of these:\n- **Load the Brian sample** (two jobs, owes tax)\n- **I paid 4,000 a month for life insurance**\n- **Import my P9 from my employer**\n- **What do I type on iTax?**\n- **Make my return pack final**${loaded}${HELP_NOTE}`);
+  // Anything else gets the menu only, never an earlier result that may not fit the question.
+  return say(`I can help you get your 2026 return ready. Try one of these:\n- **Load the Brian sample** (two jobs, owes tax)\n- **What is the PAYE on KES 80,000 a month?**\n- **I paid 4,000 a month for life insurance**\n- **Import my P9 from my employer**\n- **What do I type on iTax?**\n- **Make my return pack final**${HELP_NOTE}`);
 }
 
 /** relief_checker: rules plus the desk's findings. */
@@ -360,6 +371,49 @@ function employerStep(tools, request, done) {
 }
 
 /**
+ * The questions a calling site's agent sends kenya_paye for a rule, by keyword. The demo
+ * sends one of these, never the visitor's own words, so nothing the visitor typed leaves.
+ * Each names its rule's first title word, which rulesStep matches.
+ */
+const RULE_QUESTIONS = [
+  [/insurance/, "How much insurance relief can an employee get in 2026?"],
+  [/personal relief/, "What is the personal relief in 2026?"],
+  [/pension|nssf/, "How much of pension contributions is deductible in 2026?"],
+  [/housing|levy|\bahl\b/, "How is the Affordable Housing Levy treated for tax in 2026?"],
+  [/shif/, "How is SHIF treated for tax in 2026?"],
+  [/mortgage/, "How much mortgage interest is deductible in 2026?"],
+  [/medical fund|post-retirement/, "How much post-retirement medical fund saving is deductible in 2026?"],
+  [/disab/, "What is the disability exemption in 2026?"],
+  [/deadline|penalt|\b(late|due)\b/, "What is the deadline for 2026 returns, and the penalties?"],
+  [/\b(bands?|rates?|paye)\b/, "What are the PAYE tax bands for 2026?"],
+];
+
+/** A calling site's agent that lists Ushuru Desk's kenya_paye, such as the example payslip helper. */
+function callerStep(tools, request, done) {
+  const r = request.toLowerCase();
+  const answer = doneWith(done, "kenya_paye");
+  if (!answer) {
+    if (/\b(file|submit|lodge|log ?in)\b|\bpassword\b/.test(r) && !/\d/.test(r)) {
+      return say("I can't file returns or log in to iTax for you. I can ask Ushuru Desk's PAYE calculator about PAYE, net pay and the 2026 tax rules.");
+    }
+    const [first] = amountsIn(request);
+    if (first) {
+      const monthly = first.monthly || /\b(year|yearly|annual\w*|p\.?a\.?)\b/.test(r) ? Math.round(first.value / 12) : first.value;
+      return call("kenya_paye", { request: `What is the PAYE and net pay on a gross salary of KES ${monthly.toLocaleString("en-KE")} a month in 2026?` });
+    }
+    const rule = RULE_QUESTIONS.find(([pattern]) => pattern.test(r));
+    if (rule) {
+      return call("kenya_paye", { request: rule[1] });
+    }
+    return say(`I answer questions about Kenyan PAYE and net pay for 2026, from Ushuru Desk's PAYE calculator. Try: **What is the PAYE and net pay on KES 150,000 a month?**${HELP_NOTE}`);
+  }
+  if (!answer.text || /^(The user declined|Skipped|Error from)/.test(answer.text)) {
+    return say(`Ushuru Desk's PAYE calculator did not answer: ${answer.text || "no reply"}`);
+  }
+  return say(`Ushuru Desk's PAYE calculator says: ${answer.text}\n\nMore at https://ushuru-desk.vercel.app/`);
+}
+
+/**
  * Decide the next step for one chat request.
  *
  * :param body: The OpenAI-style request body.
@@ -374,6 +428,7 @@ export function nextStep(body) {
   if (has(tools, "website_compute_paye")) return payeStep(tools, request, done);
   if (has(tools, "website_get_tax_rules")) return rulesStep(tools, request, done);
   if (has(tools, "website_share_p9") || has(tools, "website_get_hr_state") || has(tools, "website_create_share_code")) return employerStep(tools, request, done);
+  if (has(tools, "kenya_paye")) return callerStep(tools, request, done);
   if (done.length) {
     return say(done.map((entry) => entry.text).join("\n").slice(0, 1200) || "Done.");
   }

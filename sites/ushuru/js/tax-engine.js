@@ -37,7 +37,12 @@ export class TaxEngine {
     if (value === null || value === undefined || value === "") {
       return null;
     }
-    const number = typeof value === "number" ? value : Number(String(value).replace(/[,\s]|KES|Ksh/gi, ""));
+    const text = typeof value === "number" ? "" : String(value).replace(/[,\s]|KES|Ksh/gi, "");
+    // "1.000" or "150.000.000" is dots between thousands, which would read as KES 1 or 150.
+    if (/^\d{1,3}(\.\d{3})+$/.test(text)) {
+      throw new Error(`"${value}" has dots between thousands. Type ${text.replace(/\./g, ",")} or ${text.replace(/\./g, "")} instead.`);
+    }
+    const number = typeof value === "number" ? value : Number(text);
     if (!Number.isFinite(number) || number < 0 || number > 1e10) {
       throw new Error(`"${value}" is not an amount in shillings.`);
     }

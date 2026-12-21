@@ -79,4 +79,9 @@ if (!CHECK) {
 if (existsSync(path.join(mbuyu, "mbuyu_hr.hocon"))) {
   build(path.join(mbuyu, "mbuyu_hr.hocon"), path.join(mbuyu, "agent-manifest.json"));
 }
+// The smallest site that calls kenya_paye, served from Mbuyu's host so that it is
+// another origin than Ushuru Desk and the visitor sees the consent card. It uses the
+// host's runtime folder.
+const example = path.join(mbuyu, "examples", "paye-caller");
+build(path.join(example, "paye_helper.hocon"), path.join(example, "agent-manifest.json"), ["--runtime", path.join(mbuyu, "runtime")]);
 console.log(CHECK ? "All networks check out." : "All networks built.");

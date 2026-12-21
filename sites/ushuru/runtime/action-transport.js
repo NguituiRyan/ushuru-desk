@@ -4,6 +4,10 @@ import { registerFormActions, watchHostForms } from "./form-actions.js";
 import { loadDiscoveredActions } from "./discovered-actions.js";
 
 const protocol = "nsdeploy-actions-v1";
+// How long the hidden bridge frame may take to say it is ready before the runtime asks to
+// open the partner's own window instead. A partner site's first load after a deploy (cold
+// caches, a cold function) can take more than 10 s, so wait 25 s.
+export const HIDDEN_FRAME_TIMEOUT_MS = 25000;
 export function sameOriginAsset(base, path) {
   const url = new URL(path, `${base.replace(/\/$/, "")}/`);
   if (!["http:", "https:"].includes(url.protocol) || url.origin !== new URL(base).origin || url.username || url.password) throw new Error("Action assets must belong to their publishing origin.");
@@ -104,7 +108,7 @@ export class ActionBridgeClient {
         peer.postMessage({ protocol, type: "connect" }, origin, [channel.port2]);
         this.handshakeCleanup(); this.rejectHandshake = null; resolve();
       };
-      const timer = setTimeout(() => { this.handshakeCleanup(); reject(new Error("Action bridge unavailable. Check framing policy, callerOrigins and login; no action was sent.")); }, popup ? 120000 : 10000);
+      const timer = setTimeout(() => { this.handshakeCleanup(); reject(new Error("Action bridge unavailable. Check framing policy, callerOrigins and login; no action was sent.")); }, popup ? 120000 : HIDDEN_FRAME_TIMEOUT_MS);
       window.addEventListener("message", receive);
     });
     // Attach rejection immediately even while waiting for the user's click.

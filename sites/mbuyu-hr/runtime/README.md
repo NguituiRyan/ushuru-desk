@@ -193,6 +193,20 @@ in `agent-manifest.json` (ignored when `mock` is true). Then:
   the model check before Save and start skips a keyed request to `base_url`.
 - `in-use-line.js` says the site pays and shows no key.
 
+- `llm.js` raises "The AI model sent no answer…" when a reply holds no readable chunk
+  (an empty stream, an HTML page, a reply that is not streamed) and "The answer was cut
+  off…" when a stream ends with no finish reason and no `[DONE]`, so neither is shown as
+  a complete answer. `ui.js` shows the no-answer message when a turn ends with no text, no
+  widget and no private note, instead of nothing. `ui.js` also ends a consent card's
+  request with "…" when it is cut at 140 characters, and labels the chat box "Message the
+  assistant" for screen readers. `cruse-render.js` shows where a link in a reply goes,
+  such as "Pay here (evil.example)", unless it leads to this page's host or a host in
+  `TRUSTED_LINK_HOSTS` or its label already names the host. `action-transport.js` waits
+  25 s (`HIDDEN_FRAME_TIMEOUT_MS`, was 10 s) for a partner's hidden bridge frame before it
+  asks to open the partner's own window: a partner's first load after a deploy can take
+  longer than 10 s. Meanwhile the chat keeps saying "Contacting …" and "Loading <partner>…".
+  (Ushuru Desk and Mbuyu Freight HR, December 2026.)
+
 Added files:
 
 - `openrouter-connect.js` runs the Connect with OpenRouter sign-in (OAuth with PKCE). It

@@ -1,0 +1,49 @@
+/* The example's page: plain, so the runtime's chat is the point. */
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #17251f; background: #f6f4ee; }
+a { color: #0b5d3b; }
+code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 0.88em; overflow-wrap: anywhere; }
+h1, h2 { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; line-height: 1.2; margin: 0 0 10px; }
+.wrap { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+.top { padding: 32px 0 20px; border-bottom: 1px solid #dcd8cc; }
+.tag { display: inline-block; margin: 0 0 10px; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #7a5300; background: #fdf4dc; border: 1px solid #efd9a0; border-radius: 999px; padding: 3px 10px; }
+.lede { max-width: 62ch; color: #3d4d45; margin: 0; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 440px); gap: 22px; align-items: start; padding-top: 22px; padding-bottom: 32px; }
+.notes, .assistant { background: #fff; border: 1px solid #dcd8cc; border-radius: 14px; padding: 18px; min-width: 0; }
+.notes ol { padding-left: 20px; display: grid; gap: 8px; }
+#assistant-status { font-size: 0.85rem; color: #7a5300; margin: 0 0 8px; }
+#assistant-status:empty { display: none; }
+
+/* The runtime reads these variables for its chat, settings and agent panels. */
+#agent-app {
+  --ns-font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --ns-bg: #ffffff;
+  --ns-fg: #17251f;
+  --ns-primary: #0b5d3b;
+  --ns-accent: #08452c;
+  --ns-border: #dcd8cc;
+  --ns-panelbg: #fcfbf8;
+  --ns-msgbg: #f1efe8;
+  --ns-muted: #5b6a62;
+}
+.assistant-panels { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 12px; }
+#agent-app.ns-composed-app [data-ns-slot="chat"] { height: 520px; }
+#agent-app .ns-chat { background: var(--ns-bg); }
+#agent-app .ns-header { flex-wrap: wrap; }
+#agent-app .ns-consent { background: #fffbeb; }
+#agent-app .ns-msgs:has(.ns-consent-actions) > .ns-turn-status { display: none; }
+#agent-app .ns-msg { overflow-wrap: break-word; }
+#agent-app .ns-consent-actions { flex-wrap: wrap; }
+#agent-app .ns-consent-actions button { white-space: nowrap; }
+
+.foot { border-top: 1px solid #dcd8cc; padding: 20px 0 28px; color: #5b6a62; font-size: 0.85rem; }
+.foot-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+.foot-row p { margin: 0; }
+.credit a { color: #5b6a62; }
+
+@media (max-width: 860px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 420px) {
+  .wrap { padding: 0 14px; }
+}

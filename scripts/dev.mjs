@@ -29,7 +29,8 @@ const TYPES = {
   ".md": "text/markdown; charset=utf-8",
 };
 const WORKER_CSP = "default-src 'none'; script-src blob:; connect-src 'none'; worker-src 'none'";
-const PUBLIC = [/^\/agent-manifest\.json$/, /^\/[\w-]+\.network\.json$/, /^\/links\.json$/, /^\/agent-mcp\.json$/, /^\/\.well-known\/[\w.-]+$/];
+// The same files in an example folder, such as /examples/paye-caller/, are public too.
+const PUBLIC = [/^(\/examples\/[\w-]+)?\/agent-manifest\.json$/, /^(\/examples\/[\w-]+)?\/[\w-]+\.network\.json$/, /^\/links\.json$/, /^(\/examples\/[\w-]+)?\/agent-mcp\.json$/, /^(\/examples\/[\w-]+)?\/\.well-known\/[\w.-]+$/];
 
 class DevServer {
   constructor(site) {

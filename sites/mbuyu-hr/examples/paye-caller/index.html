@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Payslip helper — an example site that calls kenya_paye</title>
+  <meta name="description" content="The smallest complete agentic website that calls Ushuru Desk's public kenya_paye network for Kenyan PAYE and net pay. One agent, one partner, a consent card before any contact.">
+  <link rel="agent-manifest" href="./agent-manifest.json">
+  <link rel="stylesheet" href="./example.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <p class="tag">Example · calls another site's agents</p>
+      <h1>Payslip helper</h1>
+      <p class="lede">A one-page example of an agentic website that calls Ushuru Desk's public <code>kenya_paye</code> network. Ask about Kenyan PAYE or net pay: the assistant asks Ushuru Desk's PAYE calculator, after you agree on a card.</p>
+    </div>
+  </header>
+
+  <main class="wrap layout">
+    <section class="notes" aria-labelledby="how-h">
+      <h2 id="how-h">How it works</h2>
+      <ol>
+        <li>This page boots the challenge's reference runtime with <a href="./paye_helper.network.json">one agent</a> that lists <code>https://ushuru-desk.vercel.app/kenya_paye</code> in its tools.</li>
+        <li>Ask <em>What is the PAYE and net pay on KES 150,000 a month?</em> The agent writes a short request, and a card asks you before your browser contacts Ushuru Desk.</li>
+        <li>After Allow, your browser fetches Ushuru Desk's public files and runs its network here. The amounts come from Ushuru Desk's own code, read-only.</li>
+      </ol>
+      <p>This page is served from Mbuyu Freight HR's host on purpose: another origin than Ushuru Desk, as your site would be. With no key, that host's scripted demo model answers; add your own key in AI model settings for a real model.</p>
+      <p><a href="https://ushuru-desk.vercel.app/kenya_paye">The kenya_paye guide</a> · <a href="https://github.com/NguituiRyan/ushuru-desk/tree/main/sites/mbuyu-hr/examples/paye-caller" target="_blank" rel="noopener">this example's source</a> · <a href="./agent-manifest.json">agent-manifest.json</a></p>
+    </section>
+
+    <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+      <h2 id="assistant-heading">Ask the payslip helper</h2>
+      <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load.</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-row">
+      <p>An example for other sites. Figures come from Ushuru Desk, which is not affiliated with the Kenya Revenue Authority.</p>
+      <p class="credit">Built by <a href="https://rytrix.co.ke" target="_blank" rel="noopener">Rytrix</a></p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -220,15 +220,21 @@ export class DeskState {
   }
 
   /**
-   * Load one of the synthetic filers, replacing the desk.
+   * Load one of the synthetic filers, replacing the desk. A final return pack is never
+   * replaced silently: the assistant's load_sample is refused while one exists, and the
+   * page's sample buttons pass replaceFinal only after the visitor confirms.
    *
    * :param id: The sample's id.
+   * :param options: {replaceFinal: true} to replace a final pack the visitor agreed to clear.
    * :return: What was loaded, or a refusal.
    */
-  loadSample(id) {
+  loadSample(id, { replaceFinal = false } = {}) {
     const filer = SampleData.filer(id);
     if (!filer) {
       return { ok: false, reason: `There is no sample called "${id}". The samples are ${SampleData.FILERS.map((f) => f.id).join(" and ")}.` };
+    }
+    if (this.pack && !replaceFinal) {
+      return { ok: false, reason: `Return pack ${this.pack.reference} is final, so nothing was loaded. Start over first: the visitor can press Start over on the page.` };
     }
     this.reset();
     this.filer = { name: filer.name, pin: filer.pin, sample: filer.id };
