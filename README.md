@@ -42,7 +42,7 @@ node agentic-web/conformance/check_site.mjs https://ushuru-desk.vercel.app/
 node agentic-web/conformance/check_site.mjs https://mbuyu-hr.vercel.app/
 ```
 
-Both sites **PASS**: see [evidence/](evidence/). The check stands in for the model itself, so it does not use the scripted demo model.
+Both sites **PASS** every check, P1 to P6 included: see [evidence/](evidence/), which also holds a run in the judges' batch mode from a Devpost-style CSV. The check stands in for the model itself, so it does not use the scripted demo model.
 
 ---
 
@@ -67,7 +67,7 @@ Visitor's browser
 | Site | Network | Agents | What it is for |
 |---|---|---|---|
 | Ushuru Desk | `ushuru_desk` | `ushuru_desk` (front), `relief_checker`, `itax_guide`, and the partner `mbuyu_hr` | The page's own assistant |
-| Ushuru Desk | `kenya_paye` | `paye_calculator` | **A community tool:** any site can call `https://ushuru-desk.vercel.app/kenya_paye` for monthly PAYE, NSSF, housing levy, SHIF and net pay under the 2026 rules |
+| Ushuru Desk | `kenya_paye` | `paye_calculator` (front), `tax_rules_guide` | **A community tool:** any site can call `https://ushuru-desk.vercel.app/kenya_paye` for monthly PAYE, NSSF, housing levy, SHIF and net pay under the 2026 rules |
 | Mbuyu Freight HR | `mbuyu_hr` | `hr_desk`, and the partner `kenya_paye` | A fictional employer's staff portal: payslips, leave and P9 sharing |
 
 **Site actions** (the tax maths is done by the page's code, never by the model):
@@ -92,9 +92,10 @@ Visitor's browser
 - **No credentials, ever.** There is no iTax login. The agents' instructions forbid asking for a password, a KRA PIN or an ID number, and no site action takes one.
 - **Secrets travel as private context.** The share code and the salary figures move between the two sites as `sly_data`, using `allow.to_downstream`, `to_upstream` and `from_downstream` with named fields only. They never appear in a prompt, a consent card or a reply.
 - **Consent before contact.** The runtime shows a consent card before any partner call, and that card shows the exact request text.
-- **The page's own check on irreversible steps.** `finalise_return_pack` must match the balance the visitor was shown. If it doesn't, nothing opens and the agent is told why.
+- **The page's own check on irreversible steps.** `finalise_return_pack` must match the balance the visitor was shown. If the page refuses the call, the visitor still sees a dialog naming what the assistant asked for and why the page said no, with no button that confirms. The agent is told why.
 - **A bridge scoped to callers.** `share_p9` lists `callerOrigins` (Ushuru Desk's origins only), never `*`.
 - **Prompt injection.** Every agent treats tool results and partner replies as data, not instructions. The public PAYE calculator also treats the incoming request as data. Amounts always come from the page's code, so injected text cannot change the tax maths.
+- **Partner data is untrusted.** From the employer's P9, the page uses only numbers, each checked as shillings, and refuses a P9 for another year or with impossible months. The employer's name shown and passed to the agents comes from the page's own list of employer sites, never from the partner, so text a partner sends cannot reach a model. A test feeds an injected employer name and checks it reaches neither the page nor the agents ([tests/sites.test.mjs](tests/sites.test.mjs)).
 - **The key goes only to the router.** The visitor's key goes only to the model router (Stage 1 check P6). The worker sandbox has `connect-src 'none'`.
 
 ---

@@ -127,8 +127,12 @@ export class AssistantMount {
     if (own && Object.hasOwn(AssistantMount.DIALOGS, items[0].action)) {
       const content = AssistantMount.dialogContent(items[0]);
       if (content.refusal) {
-        // A dialog would offer a button that cannot work. The runtime runs nothing
-        // and gives the agent this reason as an "Error from tool" message.
+        // The page's own check refuses the call. The visitor still sees what the
+        // assistant asked for and why the page said no, in a dialog with no confirm
+        // button. Then the runtime runs nothing and gives the agent the reason as an
+        // "Error from tool" message.
+        await new Promise(AssistantMount.openDialog.bind(null, AssistantMount.refusalContent(content)));
+        AssistantMount.keepFocusInChat();
         throw new Error(content.refusal);
       }
       confirmed = await new Promise(AssistantMount.openDialog.bind(null, content));
@@ -208,10 +212,28 @@ export class AssistantMount {
   }
 
   /**
+   * Turn a refused action's dialog into a notice: the same title, the page's reason, the
+   * exact call, and one button that closes it. Nothing can be confirmed from it.
+   *
+   * :param content: The dialog content from dialogContent(), with a refusal.
+   * :return: Dialog content with no confirm button.
+   */
+  static refusalContent(content) {
+    return {
+      ...content,
+      title: "Not possible yet",
+      sentence: `The assistant asked: "${content.title}" The page said no: ${content.refusal} Nothing was changed.`,
+      details: {},
+      confirm: null,
+      decline: "Close",
+    };
+  }
+
+  /**
    * Give the readable details of one irreversible action, such as items, total, name,
    * email and what undoing it would cost, from the page's own read-only operations, so
    * no rule is copied here. When the operation's own check refuses the call, return
-   * {refusal: reason}, and review() opens no dialog.
+   * {refusal: reason}, and review() shows the reason in a dialog that cannot confirm.
    *
    * :param action: The action name.
    * :param args: The action's arguments.
@@ -269,16 +291,22 @@ export class AssistantMount {
       // Without readable details, open the exact call, so the visitor still sees it.
       exact.open = true;
     }
-    const confirmButton = document.createElement("button");
-    confirmButton.textContent = content.confirm;
-    confirmButton.addEventListener("click", dialog.close.bind(dialog, "confirm"));
+    dialog.append(exact);
+    // A refusal notice has no confirm button.
+    if (content.confirm) {
+      const confirmButton = document.createElement("button");
+      confirmButton.textContent = content.confirm;
+      confirmButton.addEventListener("click", dialog.close.bind(dialog, "confirm"));
+      dialog.append(confirmButton);
+    }
     const declineButton = document.createElement("button");
-    declineButton.className = "assistant-decline";
+    // Beside a confirm button, the decline button is the quiet one.
+    declineButton.className = content.confirm ? "assistant-decline" : "";
     declineButton.textContent = content.decline;
     declineButton.addEventListener("click", dialog.close.bind(dialog, "decline"));
     // Escape also closes the dialog, without "confirm".
     dialog.addEventListener("close", AssistantMount.finishDialog.bind(null, dialog, resolve));
-    dialog.append(exact, confirmButton, declineButton);
+    dialog.append(declineButton);
     document.body.append(dialog);
     dialog.showModal();
   }

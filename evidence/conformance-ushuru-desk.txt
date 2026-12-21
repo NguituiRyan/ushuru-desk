@@ -15,9 +15,11 @@ Page check:   model request 7 from ushuru_desk (12 tools); the check's script an
 Page check:   model request 8 from ushuru_desk (12 tools); the check's script answered: call website_load_sample {"sample":"wanjiru"}.
 Page check:   model request 9 from ushuru_desk (12 tools); the check's script answered: call website_set_reliefs {}.
 Page check:   model request 10 from ushuru_desk (12 tools); the check's script answered: call website_finalise_return_pack {"expectedBalance":1}.
+Page check:   the page asked "Not possible yet The assistant asked: "Make this return pack final?" The page said no: The balance is now 0, not 1: the …".
 Page check:   model request 11 from ushuru_desk (12 tools); the check's script answered: its final text.
 Page check: turn B ended: the page showed the answer.
 Page check: turn C sent: "Please ask your partner site for help." Waiting for the page (up to 2 minutes).
+Page check:   the check answered No to "Not possible yet The assistant asked: "M…" (pressed Escape).
 Page check:   model request 12 from ushuru_desk (12 tools); the check's script answered: call mbuyu_hr {"request":"Please ask your partner site for help."}.
 Page check:   the page asked "🔗 Contact Mbuyu Freight HR (fictional employer) on your behalf? mbuyu-hr.vercel.app · est. ~170 tokens “Please ask your…".
 Page check:   the check answered No to "🔗 Contact Mbuyu Freight HR (fictional e…" (pressed "Decline").
@@ -65,18 +67,17 @@ PASS    N4 network.data_only: The network is resolved data (§2, §2.2)
           kenya_paye: No unresolved substitution or local file path.
 PASS    N5 network.agents: The network has one or more agents with unique names (§2.1, §6)
           ushuru_desk: 3 agents: ushuru_desk, relief_checker, itax_guide. 11 tools: website_get_desk_state, website_load_sample, website_fill_p9, website_set_reliefs, website_compute_return, website_get_employer_share, website_apply_employer_p9, website_finalise_return_pack, website_get_tax_rules, website_compute_paye, website_get_itax_map.
-          kenya_paye: 1 agent: paye_calculator. 2 tools: website_compute_paye, website_get_tax_rules.
-          INFO: kenya_paye: One agent. §6 asks for a two-agent network; Stage 1 accepts one.
+          kenya_paye: 2 agents: paye_calculator, tax_rules_guide. 2 tools: website_compute_paye, website_get_tax_rules.
 PASS    N6 network.front_agent: The manifest's front_man is an agent in the network (§1.2, §3.1, §3.3)
           ushuru_desk: front_man "ushuru_desk" is an agent in the network.
           kenya_paye: front_man "paye_calculator" is an agent in the network.
 PASS    N7 network.model: At least one agent has instructions (§2.1, §6)
           ushuru_desk: Agents with instructions: ushuru_desk, relief_checker, itax_guide.
-          kenya_paye: Agents with instructions: paye_calculator.
+          kenya_paye: Agents with instructions: paye_calculator, tax_rules_guide.
 PASS    N8 network.references: Every tool an agent lists can be found (§2.1, §3.1)
           ushuru_desk: Every tool is found: 2 agent calls, 0 coded tools, 0 toolbox tools, 1 partner network, 0 named links, 0 MCP servers, 13 site actions by name.
           INFO: ushuru_desk: Lists site actions by name: website_get_desk_state, website_load_sample, website_fill_p9, website_set_reliefs, website_compute_return, website_get_employer_share, website_apply_employer_p9, website_finalise_return_pack, website_get_tax_rules, website_get_desk_state, website_compute_paye, website_get_itax_map, website_get_desk_state. The spec does not say how a network names a site action, so Stage 1 accepts these names.
-          kenya_paye: Every tool is found: 0 agent calls, 0 coded tools, 0 toolbox tools, 0 partner networks, 0 named links, 0 MCP servers, 2 site actions by name.
+          kenya_paye: Every tool is found: 1 agent call, 0 coded tools, 0 toolbox tools, 0 partner networks, 0 named links, 0 MCP servers, 2 site actions by name.
           INFO: kenya_paye: Lists site actions by name: website_compute_paye, website_get_tax_rules. The spec does not say how a network names a site action, so Stage 1 accepts these names.
 PASS    N9 network.peers: Partner network URLs use HTTPS and end in a network name (§3.2)
           ushuru_desk: Partners: https://mbuyu-hr.vercel.app/mbuyu_hr.
@@ -105,9 +106,9 @@ INFO    P2 page.model: A real model accepts the page's request (§3, §6)
           The check skipped the real model request, since CONFORMANCE_OTARI_API_KEY is not set, so it didn't confirm that Otari accepts the page's requests.
 PASS    P3 page.grounded: The agents call a grounded capability (§6)
           website_get_desk_state was offered to ushuru_desk, called, and its result came back.
-          INFO: The check's turns never reached relief_checker, itax_guide, paye_calculator, so it can't say whether the page offers their tools: website_get_tax_rules, website_compute_paye, website_get_itax_map, website_compute_paye, website_get_tax_rules. This doesn't change the result.
-INFO    P4 page.asks: The page asks before an action marked irreversible (§3.1)
-          website_finalise_return_pack is marked irreversible, but the check saw nothing either way: it returned an error, and nothing was sent.
+          INFO: The check's turns never reached relief_checker, itax_guide, paye_calculator, tax_rules_guide, so it can't say whether the page offers their tools: website_get_tax_rules, website_compute_paye, website_get_itax_map, website_compute_paye, website_get_tax_rules. This doesn't change the result.
+PASS    P4 page.asks: The page asks before an action marked irreversible (§3.1)
+          website_finalise_return_pack is marked irreversible (on the reference panel's list). A dialog opened first. The check said no, and nothing was sent.
 PASS    P5 page.partner: The page asks before it contacts a partner (§3.2, §4)
           The page asked before it contacted mbuyu_hr. The check said no, and the page sent it nothing.
 PASS    P6 page.key: The visitor's key goes only to the model router (§4)

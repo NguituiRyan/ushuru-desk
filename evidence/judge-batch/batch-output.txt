@@ -1,0 +1,9 @@
+[1/2] PASS    row 2 Ushuru Desk https://ushuru-desk.vercel.app/
+[2/2] PASS    row 3 Ushuru Desk (fallback column only) https://ushuru-desk.vercel.app/
+Keys: CONFORMANCE_OTARI_API_KEY is not set, so 2 rows skip the real model request.
+Keys: none work. Not set: Otari, Otari EU, OpenAI, OpenRouter, Gemini, Anthropic, Hugging Face, Groq, Mistral, DeepSeek, xAI, Together, Fireworks.
+[page 1/2] PASS    row 2 Ushuru Desk https://ushuru-desk.vercel.app/
+[page 2/2] PASS    row 3 Ushuru Desk (fallback column only) https://ushuru-desk.vercel.app/
+
+PASS 2, REVIEW 0, INCOMPLETE 0, PENDING 0, FAIL 0, DOWN 0, ERROR 0, NO URL 0. Results: <out>\results\results.csv
+batch exit 0

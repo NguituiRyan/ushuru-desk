@@ -15,7 +15,7 @@ const MAX_EMPLOYERS = 3;
 export const EMPLOYER_SITES = [
   {
     id: "mbuyu",
-    name: "Mbuyu Freight Ltd (fictional employer)",
+    name: "Mbuyu Freight Ltd (fictional)",
     tool: "mbuyu_hr",
   },
 ];
@@ -373,25 +373,41 @@ export class DeskState {
   /**
    * Fill an employer slot from the P9 an employer's site sent back as private context.
    *
+   * The partner's data is untrusted. Only its numbers are used, each checked as an amount
+   * in shillings, and its year and months are checked too. The employer's name comes from
+   * this page's own list of employer sites, never from the partner, so text the partner
+   * sends can reach neither the page nor the agents.
+   *
    * :param figures: The p9_figures private context, or nothing.
    * :return: What was filled, without the figures' identifiers, or a refusal.
    */
   applyEmployerP9(figures) {
-    if (!figures || typeof figures !== "object") {
+    if (!figures || typeof figures !== "object" || Array.isArray(figures)) {
       return { ok: false, reason: "No P9 has arrived from the employer's site yet. Ask the employer's site for it first (the visitor approves the request)." };
     }
-    const slot = this.employers.findIndex((p9) => p9.employer === figures.employer) + 1 || this.employers.length + 1;
-    const input = { slot, employer: figures.employer };
+    const site = EMPLOYER_SITES.find((entry) => entry.id === this.employerLink.site);
+    if (!site) {
+      return { ok: false, reason: "Choose your employer in the Import from your employer box first." };
+    }
+    if (Number(figures.year) !== TaxRules.YEAR) {
+      return { ok: false, reason: `The employer's site sent a P9 for another year. The desk takes only ${TaxRules.YEAR} P9s, so nothing was filled.` };
+    }
+    const months = figures.months === undefined ? 12 : Number(figures.months);
+    if (!Number.isInteger(months) || months < 1 || months > 12) {
+      return { ok: false, reason: "The employer's site sent a P9 with an impossible number of months, so nothing was filled." };
+    }
+    const slot = this.employers.findIndex((p9) => p9.employer === site.name) + 1 || this.employers.length + 1;
+    const input = { slot, employer: site.name };
     for (const field of P9_FIELDS) {
       input[field.key] = figures[field.key];
     }
-    const filled = this.fillP9(input, `imported from the employer's HR site: ${figures.employer}`);
+    const filled = this.fillP9(input, `imported from the employer's HR site: ${site.name}`);
     if (!filled.ok) {
       return filled;
     }
-    this.employers[filled.slot - 1].months = figures.months || 12;
+    this.employers[filled.slot - 1].months = months;
     this.employerLink.shareCode = "";
     this.changed();
-    return { ok: true, slot: filled.slot, employer: figures.employer, fieldsFilled: P9_FIELDS.length, year: figures.year };
+    return { ok: true, slot: filled.slot, employer: site.name, fieldsFilled: P9_FIELDS.length, year: TaxRules.YEAR, months };
   }
 }

@@ -1,73 +1,71 @@
-# Devpost submission draft: Open Agentic Web Challenge
+# Devpost submission: Open Agentic Web Challenge — Ushuru Desk (final)
 
-These are draft answers for Ryan to paste into the Devpost form. Nothing has been submitted.
-Ryan enters **alone, as an individual**: no team members and no organisation. The text is written in the first person singular. The Devpost headings ("How we built it" and so on) are the form's own wording.
-**Deadline: Mon 11 Jan 2027, 19:00 Nairobi time** (08:00 PT). Aim to submit by Thu 7 Jan.
+These are the final answers for the Devpost form, in the form's order. Nothing has been submitted.
+**Entrant:** Ryan Nguitui, alone, as an individual: no teammates, not an organisation entry.
+**Deadline: Mon 11 Jan 2027, 19:00 Nairobi time** (08:00 PT). Target: submit by Thu 7 Jan.
+Only two blanks remain, both Ryan's: the YouTube link (section 8) and, only if he uses Otari, the Otari answers (section 9).
 
 ---
 
-## Project name
+## 1. Project name
 
 Ushuru Desk
 
-## Elevator pitch (under 200 characters)
+## 2. Elevator pitch (under 200 characters)
 
-An open agentic website that gets a Kenyan employee's 2026 tax return ready: reads the P9, finds missed reliefs, imports the P9 from the employer's site by agent, and maps every figure to iTax.
+An open agentic website that gets a Kenyan employee's 2026 tax return ready: reads the P9, finds missed reliefs, fetches the P9 from the employer's site by agent, and maps every figure to iTax.
 
-## Site URL (the submitted URL)
+## 3. Thumbnail
 
-https://ushuru-desk.vercel.app/
+`video/shots/0-thumbnail.png` (1500 × 1000, 3:2).
 
-Partner site, a fictional demo employer: https://mbuyu-hr.vercel.app/
+## 4. About the project (paste as Markdown)
 
-## Code repository ("Try it out" links)
+### Try it in two minutes (no key needed)
 
-- https://github.com/NguituiRyan/ushuru-desk (public)
-- https://ushuru-desk.vercel.app/
-- https://mbuyu-hr.vercel.app/
+Open **https://ushuru-desk.vercel.app/**. With no key, a scripted demo model on the site runs the same agents and tools; add your own key in **AI model settings** to use a real model.
 
-## Demo video (YouTube, under 2 minutes)
-
-`<YouTube link: Ryan uploads video/out/ushuru-desk-demo.mp4 as Public or Unlisted>`
-
-## About the project
+1. Type **Load the Brian sample**: two jobs, and **KES 90,851 still to pay**, because both employers gave personal relief.
+2. Click **Wanjiru · one job**, then type **I paid 4,000 a month for life insurance**: the nil balance becomes a **KES 7,195 refund**.
+3. On **https://mbuyu-hr.vercel.app/** (a fictional employer), pick **Brian O.**, make a share code, paste it into Ushuru Desk's **Import from your employer** box, and type **Import my P9 from my employer**. Allow the consent card: the P9 arrives as private context that no AI model reads.
+4. Type **What do I type on iTax?**, then **Make my return pack final**: the page asks before anything final.
 
 ### Inspiration
 
-Every salaried Kenyan must file an annual income tax return, even when PAYE has already been deducted. For the 2026 year of income, the Finance Act 2026 moves the deadline from 30 June to **30 April 2027**: two months less, for millions of people. In 2025, KRA reported 79% of returns filed by the deadline, and iTax was overloaded on deadline day. The pain points are always the same. The pre-filled return locks its fields. People with two jobs suddenly owe tax because both employers gave personal relief. Insurance and pension reliefs that never reached the P9 are left unclaimed.
+Every salaried Kenyan must file an annual income tax return, even when PAYE was deducted every month. For the 2026 year of income, the Finance Act 2026 moves the deadline from 30 June to **30 April 2027**: two months less, for millions of people. In 2025, KRA reported that 79% of returns were filed on time, and iTax is notoriously overloaded on deadline day. The pain points never change. The pre-filled return locks its fields. People with two jobs suddenly owe tax, because both employers gave personal relief. Insurance and pension reliefs that never reached the P9 go unclaimed.
 
 ### What it does
 
 Ushuru Desk is a tax-prep desk for salaried employees, with an assistant whose agents act on the page:
 
 - **Reads your P9.** Type your totals, load a labelled synthetic sample, or import the P9 from your employer's own agentic website.
-- **Works out the return line by line.** It uses the 2026 bands, personal relief, insurance relief (15%, up to KES 60,000), pension, the housing levy, SHIF, mortgage and post-retirement medical fund rules. Each line cites its legal source.
+- **Works out the return line by line.** It uses the 2026 bands, personal relief, insurance relief (15%, up to KES 60,000), pension, the housing levy, SHIF, mortgage interest and post-retirement medical fund rules. Each line cites its legal source.
 - **Explains the result.** Refund, tax to pay or nil balance, with findings in plain language, such as "your two employers each gave personal relief".
 - **Maps it to iTax.** Numbered steps for the pre-filled "ITR for Employment Income Only" return, and which figure goes in which section.
-- **Locks a return pack.** An irreversible action, so the page asks with its own dialog first.
+- **Locks a return pack.** This is an irreversible action, so the page asks with its own dialog first.
 - **Agent-to-agent P9 import.** The employee makes a one-time share code on the employer's HR portal and types it on Ushuru Desk's page. Ushuru Desk's agent asks the visitor's consent, then asks the employer's agent for the P9. The code and the salary figures travel as **private context** (`sly_data`), so no AI model ever reads them.
-- **Shares a community tool.** `kenya_paye` is a public network at `https://ushuru-desk.vercel.app/kenya_paye`. Any agentic site, such as a payroll, HR or job-board site, can call it for monthly PAYE and net pay under the 2026 rules. Mbuyu Freight HR already does.
+- **Shares a community tool.** `kenya_paye` is a public network at `https://ushuru-desk.vercel.app/kenya_paye`. Any agentic site, such as a payroll, HR, loan or job site, can call it for monthly PAYE and net pay under the 2026 rules. Mbuyu Freight HR already does.
 
 The desk never files, never logs in to iTax, and never asks for a password, KRA PIN or ID number. You file yourself.
 
 ### How we built it
 
-- Two open agentic websites conforming to **MVP Profile 0.3**. Each publishes `agent-manifest.json` and Neuro SAN networks built from HOCON with the challenge's `agentify-website` builder, and runs the reference browser runtime. They are static sites on Vercel.
-- `ushuru_desk` has a front agent and two specialists (`relief_checker`, `itax_guide`), plus a partner network on another origin (`mbuyu_hr`). `kenya_paye` is a single-purpose network published for other sites.
+- Two open agentic websites conforming to **MVP Profile 0.3**. Each publishes `agent-manifest.json` and Neuro SAN networks, built from HOCON with the challenge's `agentify-website` builder, and runs the reference browser runtime unchanged. They are static sites on Vercel.
+- `ushuru_desk` has a front agent and two specialists (`relief_checker`, `itax_guide`), plus a partner network on another origin (`mbuyu_hr`). `kenya_paye` is a two-agent public network: `paye_calculator` and `tax_rules_guide`.
 - **11 site actions** on Ushuru Desk and 3 on the employer site. All tax maths is done by the page's own JavaScript tax engine, never by the model. The model only decides what to call and explains the results.
 - **Private context end to end:** `get_employer_share` puts the code in `sly_data`. `allow.to_downstream` passes only `p9_share_code`. The employer's bridge action `share_p9` (with `callerOrigins` limited to Ushuru Desk) reads it and writes `p9_figures`. `allow.to_upstream` and `from_downstream` let only that field back, and `apply_employer_p9` fills the page.
 - **A no-key demo mode:** a scripted model behind the manifest's router (`/api/demo/v1`, flagged `mock: true`) follows the same network and tools, so anyone can try every flow. A visitor's own key goes straight to the model router they choose.
-- The tax rules were researched from primary sources: the Finance Act 2026, the Income Tax Act and KRA's PAYE guidance. 13 automated tests check the maths, the privacy rules and the share-code flow. Both live sites pass the Stage 1 conformance check.
+- The tax rules come from primary sources: the Finance Act 2026, the Income Tax Act and KRA's PAYE guidance. 16 automated tests check the maths, the privacy rules, the share-code flow and prompt-injection cases. Both live sites pass every Stage 1 check, P1 to P6, including in the judges' batch mode.
 
 ### Challenges we ran into
 
-- **Getting the private-context flow right across origins.** The share code must reach the employer's bridge without ever entering a prompt or the consent card, and the figures must come back only to the page.
+- **Getting private context right across origins.** The share code must reach the employer's bridge without ever entering a prompt or the consent card, and the figures must come back only to the page.
 - **Iframe storage is partitioned**, so the employer's bridge cannot see a code created in the employer page's own storage. For the demo, each fictional employee has a fixed code, and the page says so. A real portal would issue random, expiring codes from its server.
 - **Small models and long tool lists.** I kept each agent to a few tools and moved every calculation into site actions, so a small model only has to choose and explain.
 
 ### Accomplishments that we're proud of
 
-- A real, timely problem: a shorter filing window, for an audience of millions of formal-sector employees. It is solved without ever touching credentials.
+- A real, timely problem: a shorter filing window, for an audience of millions of formal-sector employees, solved without ever touching credentials.
 - Two cooperating sites, where agent-to-agent traffic carries sensitive data that no model sees.
 - A reusable public PAYE network for the Kenyan agentic web.
 
@@ -77,46 +75,67 @@ Agentic websites work best when the page owns the truth: the agent should orches
 
 ### What's next
 
-- More income types (rental, turnover tax) and amended returns.
+- More income types (rental income, turnover tax) and amended returns.
 - A Kiswahili interface.
-- Signed, expiring share codes issued from an HR system's server.
+- Signed, expiring share codes issued from an HR system's server, and more partner sites, such as insurers issuing premium certificates for insurance relief.
 - Offering `kenya_paye` to payroll and HR sites.
 
-## Built with (keywords)
+### Security and prompt-injection resistance
+
+- **No credentials.** There is no iTax login, and the agents are forbidden to ask for passwords, PINs or ID numbers.
+- **Private context.** Sensitive data moves only as named `sly_data` fields, never in prompts, consent cards or replies.
+- **Asks first.** A consent card before any partner call. The page's own dialog, with a balance check, before the irreversible action. When the page refuses an irreversible call, the visitor still sees what was asked and why it was refused.
+- **Scoped bridge.** The bridge action lists named caller origins, never `*`.
+- **Partner data is untrusted.** Only the partner's numbers are used, each validated. The employer's name comes from the page's own list, so a partner's text cannot reach a model. A test feeds an injected employer name to prove it.
+- **Data, not instructions.** Every agent treats tool results and partner replies as data. All amounts come from code, so injected text cannot change the tax maths.
+- **The key stays with the visitor.** It goes only to the model router (Stage 1 P6 passes), and the worker sandbox's CSP is `connect-src 'none'`.
+
+## 5. Built with (tags)
 
 open agentic web, neuro-san, agent network, multi-agent, agent-to-agent, sly_data, private context, BYOK, browser runtime, javascript, html, css, vercel, otari, kenya, KRA, iTax, PAYE, P9, income tax, tax return, fintech, civic tech, HR, payroll, privacy, prompt injection, consent
 
-(KRA and iTax are named only as the subject. Neither logo appears anywhere.)
+KRA and iTax are named only as the subject. Neither logo appears on the sites, the video or the images.
 
-## Security and prompt-injection resistance (paste into the description or answer if asked)
+## 6. "Try it out" links (in this order)
 
-- No credentials: no iTax login, and the agents are forbidden to ask for passwords, PINs or ID numbers.
-- Sensitive data moves only as named `sly_data` fields, never in prompts, consent cards or replies.
-- A consent card before any partner call. The page's own confirmation, with a balance check, before the irreversible action.
-- The bridge action is limited to named caller origins, never `*`.
-- Every agent treats tool results and partner replies as data. All amounts come from code, so injected text cannot change the tax maths.
-- The visitor's key goes only to the model router (Stage 1 P6 passes). The worker sandbox CSP is `connect-src 'none'`.
+1. https://ushuru-desk.vercel.app/
+2. https://mbuyu-hr.vercel.app/
+3. https://github.com/NguituiRyan/ushuru-desk
 
-## Community tools (optional field)
+The site comes first. The judges' batch check skips GitHub links anyway: I ran it from a Devpost-style CSV with only these links, and it checked `ushuru-desk.vercel.app` (see `evidence/judge-batch/`).
 
-- `kenya_paye` network: https://ushuru-desk.vercel.app/kenya_paye. Monthly PAYE, NSSF, housing levy, SHIF and net pay for any gross salary under Kenya's 2026 rules, with sources. Mbuyu Freight HR calls it.
+## 7. Image gallery (upload in this order, with these captions)
 
-## Otari (only if Ryan uses an Otari key)
+| File in `video/shots/` | Caption |
+|---|---|
+| `0-thumbnail.png` | Ushuru Desk: an open agentic website for Kenya's 2026 tax return |
+| `1-brian-tax-to-pay.jpg` | Two jobs, one personal relief: the desk finds KES 90,851 still to pay |
+| `6-employer-share-code.jpg` | The fictional employer's HR portal makes a one-time P9 share code |
+| `2-consent-card.jpg` | The visitor approves before Ushuru Desk's agent contacts the employer's agent |
+| `3-p9-imported.jpg` | The P9 arrives as private context and fills the page |
+| `4-itax-map.jpg` | Every figure mapped to the pre-filled iTax return |
+| `5-finalise-dialog.jpg` | The page asks before the irreversible step |
 
-- Otari account email: `<Ryan fills in, if used>`
-- A problem I hit with Otari: `<fill in from real testing, or leave out if Otari is not used>`
+## 8. Video demo link
 
-## Screenshots to upload
+`<YouTube link: Ryan uploads video/out/ushuru-desk-demo.mp4 as Public or Unlisted, never Private>`
 
-Files in `video/shots/` once the video is made:
+- The file: 1:38, 1280 × 720, a real recording of the live sites, narrated with the local Kokoro voice (`af_heart`) reading the entrant's script. Captions are burned in.
+- YouTube title: **Ushuru Desk — an open agentic website for Kenya's 2026 tax return (Open Agentic Web Challenge)**
+- YouTube description:
 
-1. The desk after "Load the Brian sample": two P9s and "Tax still to pay: KES 90,851".
-2. The consent card for contacting Mbuyu Freight HR.
-3. Employer 1 filled "imported from the employer's HR site".
-4. The iTax map table.
-5. The finalise dialog.
-6. Mbuyu Freight HR with the share code on the page.
+  > Ushuru Desk gets a Kenyan employee's 2026 income tax return ready before they open iTax. Its agents read the P9, find missed reliefs and map every figure to the iTax return. With the visitor's consent, it fetches the P9 from the employer's own agentic website as private context that no AI model reads. Live site: https://ushuru-desk.vercel.app/ · Fictional partner employer: https://mbuyu-hr.vercel.app/ · Code: https://github.com/NguituiRyan/ushuru-desk. All people and employers in the demo are fictional. Not affiliated with the Kenya Revenue Authority. Built for the Open Agentic Web Challenge.
 
-## Entrant
+- Subtitles: upload `video/out/ushuru-desk-demo.srt` as English captions, so the transcript is searchable.
 
-Individual: Ryan Nguitui, entering alone (decided 21 Dec 2026). Not a team, and not an organisation entry. On Devpost, submit from his personal account and add no teammates.
+## 9. Additional questions
+
+- **Agentic website URL:** https://ushuru-desk.vercel.app/
+- **New or updated project:** new, built from 21 Dec 2026.
+- **Country of residence:** Kenya.
+- **Did you use Otari?** Not unless Ryan tests with an Otari key before submitting. The site's BYOK default router is Otari (`https://api.otari.ai/api/v1`, model `alibaba/qwen3.8-flash`, as in the official examples). If he does use it:
+  - Otari account email: `<Ryan fills in>`
+  - A problem I hit with Otari: `<fill in from real testing>`
+- **Community tools:** the `kenya_paye` network at https://ushuru-desk.vercel.app/kenya_paye. It gives monthly PAYE, NSSF, housing levy, SHIF and net pay for any gross salary under Kenya's 2026 rules, and quotes each rule with its source. Mbuyu Freight HR calls it.
+
+If the form asks anything not covered here, the answer is in the README, or ask the build session.

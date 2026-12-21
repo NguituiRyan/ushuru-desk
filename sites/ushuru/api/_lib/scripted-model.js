@@ -311,6 +311,17 @@ function payeStep(tools, request, done) {
     const d = pay.deductions;
     return say(`On a gross salary of ${money(pay.grossMonthly)} a month in 2026: NSSF ${money(d.nssf)}, housing levy ${money(d.housingLevy)}, SHIF ${money(d.shif)}, PAYE ${money(d.paye)}. **Net pay ${money(pay.netMonthly)}.** Figures from Ushuru Desk's tested code.`);
   }
+  if (has(tools, "tax_rules_guide")) {
+    const answer = doneWith(done, "tax_rules_guide");
+    if (!answer) return call("tax_rules_guide", { request });
+    return say(answer.text || "I couldn't find that rule.");
+  }
+  return rulesStep(tools, request, done);
+}
+
+/** tax_rules_guide (kenya_paye): one rule, with its source. */
+function rulesStep(tools, request, done) {
+  const r = request.toLowerCase();
   const rules = doneWith(done, "website_get_tax_rules");
   if (!rules) return call("website_get_tax_rules");
   const catalog = rules.result?.rules || [];
@@ -361,6 +372,7 @@ export function nextStep(body) {
   if (has(tools, "website_get_itax_map")) return itaxStep(tools, request, done);
   if (has(tools, "website_get_tax_rules") && has(tools, "website_get_desk_state")) return reliefStep(tools, request, done);
   if (has(tools, "website_compute_paye")) return payeStep(tools, request, done);
+  if (has(tools, "website_get_tax_rules")) return rulesStep(tools, request, done);
   if (has(tools, "website_share_p9") || has(tools, "website_get_hr_state") || has(tools, "website_create_share_code")) return employerStep(tools, request, done);
   if (done.length) {
     return say(done.map((entry) => entry.text).join("\n").slice(0, 1200) || "Done.");
