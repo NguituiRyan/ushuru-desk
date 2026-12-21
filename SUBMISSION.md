@@ -1,6 +1,6 @@
 # Devpost submission: Open Agentic Web Challenge — Ushuru Desk (final)
 
-These are the final answers for the Devpost form, in the form's order. Nothing has been submitted.
+These are the final answers for the Devpost form, in the form's order. **Submitted 21 Dec 2026** by the coordinator from Ryan's Devpost account: https://devpost.com/software/ushuru-desk (editable until the deadline).
 **Entrant:** Ryan Nguitui, alone, as an individual: no teammates, not an organisation entry.
 **Deadline: Mon 11 Jan 2027, 19:00 Nairobi time** (08:00 PT). Target: submit by Thu 7 Jan.
 Only two blanks remain, both Ryan's: the YouTube link (section 8) and, only if he uses Otari, the Otari answers (section 9).
@@ -55,7 +55,7 @@ The desk never files, never logs in to iTax, and never asks for a password, KRA 
 - **11 site actions** on Ushuru Desk and 3 on the employer site. All tax maths is done by the page's own JavaScript tax engine, never by the model. The model only decides what to call and explains the results.
 - **Private context end to end:** `get_employer_share` puts the code in `sly_data`. `allow.to_downstream` passes only `p9_share_code`. The employer's bridge action `share_p9` (with `callerOrigins` limited to Ushuru Desk) reads it and writes `p9_figures`. `allow.to_upstream` and `from_downstream` let only that field back, and `apply_employer_p9` fills the page.
 - **A no-key demo mode:** a scripted model behind the manifest's router (`/api/demo/v1`, flagged `mock: true`) follows the same network and tools, so anyone can try every flow. A visitor's own key goes straight to the model router they choose.
-- The tax rules come from primary sources: the Finance Act 2026, the Income Tax Act and KRA's PAYE guidance. 16 automated tests check the maths, the privacy rules, the share-code flow and prompt-injection cases. Both live sites pass every Stage 1 check, P1 to P6, including in the judges' batch mode.
+- The tax rules come from primary sources: the Finance Act 2026, the Income Tax Act and KRA's PAYE guidance. 16 automated tests check the maths, the privacy rules, the share-code flow and prompt-injection cases. In the official Stage 1 checker, both live sites pass P1 and P3 to P6, including in the judges' batch mode; P2, a call to a real model, needs a key and runs with the judges' own.
 
 ### Challenges we ran into
 
