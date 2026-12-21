@@ -1,0 +1,397 @@
+// The desk's state and operations, with no DOM, so the page, the site actions and the Node
+// tests share one set of rules. Every operation either changes the state and returns what
+// it did, or refuses with {ok: false, reason} and changes nothing.
+//
+// Privacy: the filer's name, KRA PIN, employer PINs and share codes stay in this object.
+// summary() and the results the agents read never contain them.
+import { P9_FIELDS, RELIEF_FIELDS, TaxEngine } from "./tax-engine.js";
+import { TaxRules } from "./tax-rules.js";
+import { SampleData } from "./sample-data.js";
+import { ItaxMap } from "./itax-map.js";
+
+const MAX_EMPLOYERS = 3;
+
+/** The demo employer sites the desk can import a P9 from, with consent. */
+export const EMPLOYER_SITES = [
+  {
+    id: "savanna",
+    name: "Savanna Logistics Ltd (sample employer site)",
+    tool: "savanna_hr",
+  },
+];
+
+export class DeskState {
+  constructor(storage = null) {
+    this.storage = storage;
+    this.listeners = [];
+    this.reset();
+    this.restore();
+  }
+
+  /** Start from an empty desk. */
+  reset() {
+    this.filer = { name: "", pin: "", sample: null };
+    this.employers = [];
+    this.reliefs = { insurancePremiums: 0, personalPension: 0, mortgageInterest: 0, postRetirementMedical: 0, disabilityCertificate: false };
+    this.result = null;
+    this.pack = null;
+    this.employerLink = { site: "savanna", shareCode: "" };
+    this.version = 0;
+  }
+
+  /**
+   * Call a function after every change.
+   *
+   * :param listener: Receives this state.
+   */
+  onChange(listener) {
+    this.listeners.push(listener);
+  }
+
+  changed() {
+    this.version += 1;
+    this.save();
+    for (const listener of this.listeners) {
+      listener(this);
+    }
+  }
+
+  /** Keep the desk for this browser tab only. */
+  save() {
+    if (!this.storage) {
+      return;
+    }
+    const kept = {
+      filer: this.filer,
+      employers: this.employers,
+      reliefs: this.reliefs,
+      pack: this.pack,
+      employerLink: { site: this.employerLink.site, shareCode: "" },
+    };
+    this.storage.setItem("ushuru-desk", JSON.stringify(kept));
+  }
+
+  restore() {
+    if (!this.storage) {
+      return;
+    }
+    try {
+      const kept = JSON.parse(this.storage.getItem("ushuru-desk") || "null");
+      if (kept) {
+        Object.assign(this, kept);
+        this.employerLink = kept.employerLink || this.employerLink;
+        this.recompute();
+      }
+    } catch {
+      this.reset();
+    }
+  }
+
+  /** Recompute the worksheet from the current figures, without announcing a change. */
+  recompute() {
+    if (!this.employers.length) {
+      this.result = null;
+      return;
+    }
+    const computed = TaxEngine.computeReturn(this.employers, this.reliefs);
+    this.result = computed.ok ? computed : null;
+  }
+
+  /**
+   * What the page shows, for the agents: figures, reliefs, the worksheet, the pack and
+   * what the desk can do. No names, PINs or share codes.
+   *
+   * :param today: Today's date (a Date), for tests.
+   * :return: The desk's state.
+   */
+  summary(today = new Date()) {
+    return {
+      today: today.toISOString().slice(0, 10),
+      taxYear: TaxRules.YEAR,
+      filingWindow: `${TaxRules.FILING_OPENS} to ${TaxRules.FILING_DEADLINE}`,
+      filerLoaded: !!this.employers.length,
+      sampleFiler: this.filer.sample,
+      employers: this.employers.map((p9, index) => ({
+        slot: index + 1,
+        employer: p9.employer,
+        source: p9.source || "typed on the page",
+        months: p9.months || null,
+        figures: Object.fromEntries(P9_FIELDS.map((field) => [field.key, p9[field.key] || 0])),
+      })),
+      reliefs: { ...this.reliefs },
+      worksheet: this.result ? DeskState.worksheetSummary(this.result) : null,
+      returnPack: this.pack ? { reference: this.pack.reference, finalisedAt: this.pack.finalisedAt, outcome: this.pack.outcome, amount: this.pack.amount } : null,
+      employerImport: {
+        employerSite: (EMPLOYER_SITES.find((site) => site.id === this.employerLink.site) || {}).name || null,
+        shareCodeEntered: !!this.employerLink.shareCode,
+        how: "The visitor types the one-time P9 share code from their employer's HR site into the 'Import from your employer' box on this page. Agents never see the code.",
+      },
+      samples: SampleData.FILERS.map((filer) => ({ id: filer.id, name: filer.name, story: filer.story })),
+      notSupported: [
+        "Filing on iTax or logging in to iTax: the visitor files there themselves",
+        "Business, rental, farming, foreign or investment income",
+        "Turnover tax, VAT, withholding tax or company tax",
+        "Amended returns, objections, waivers or refunds follow-up",
+        "Paying tax (iTax gives the payment slip)",
+      ],
+    };
+  }
+
+  /**
+   * The worksheet, as the agents read it.
+   *
+   * :param result: A computed return.
+   * :return: The totals, the lines and the findings.
+   */
+  static worksheetSummary(result) {
+    return {
+      outcome: result.outcome,
+      balance: result.balance,
+      taxable: result.taxable,
+      tax: result.tax,
+      personalRelief: result.personalRelief,
+      insuranceRelief: result.insuranceRelief,
+      taxDue: result.taxDue,
+      payeDeducted: result.payeDeducted,
+      lines: result.lines.map((line) => ({ label: line.label, amount: line.amount, rule: line.rule })),
+      findings: result.findings.map((finding) => finding.message),
+    };
+  }
+
+  /**
+   * Put P9 figures in one employer slot, as the visitor or the assistant gives them.
+   * Leaves fields that are not given as they are.
+   *
+   * :param input: slot (1-3), employer, and any P9_FIELDS amounts.
+   * :param source: Where the figures came from, shown on the page.
+   * :return: The slot's figures, or a refusal.
+   */
+  fillP9(input, source = "typed on the page") {
+    const slot = Number(input.slot || 1);
+    if (!Number.isInteger(slot) || slot < 1 || slot > MAX_EMPLOYERS) {
+      return { ok: false, reason: `The desk takes up to ${MAX_EMPLOYERS} employers: use slot 1 to ${MAX_EMPLOYERS}.` };
+    }
+    if (slot > this.employers.length + 1) {
+      return { ok: false, reason: `Fill employer ${this.employers.length + 1} first.` };
+    }
+    if (this.pack) {
+      return { ok: false, reason: `Return pack ${this.pack.reference} is final. Start a new desk to change the figures.` };
+    }
+    const next = { ...(this.employers[slot - 1] || { employer: "" }) };
+    try {
+      for (const field of P9_FIELDS) {
+        if (Object.hasOwn(input, field.key)) {
+          next[field.key] = TaxEngine.shillings(input[field.key]) || 0;
+        }
+      }
+    } catch (error) {
+      return { ok: false, reason: error.message };
+    }
+    if (typeof input.employer === "string" && input.employer.trim()) {
+      next.employer = input.employer.trim().slice(0, 80);
+    }
+    if (!next.employer) {
+      next.employer = `Employer ${slot}`;
+    }
+    next.source = source;
+    this.employers[slot - 1] = next;
+    this.recompute();
+    this.changed();
+    return { ok: true, slot, employer: next.employer, figures: Object.fromEntries(P9_FIELDS.map((field) => [field.key, next[field.key] || 0])) };
+  }
+
+  /**
+   * Remove one employer's P9.
+   *
+   * :param slot: The slot, 1 to 3.
+   * :return: What was removed, or a refusal.
+   */
+  removeEmployer(slot) {
+    if (this.pack) {
+      return { ok: false, reason: `Return pack ${this.pack.reference} is final. Start a new desk to change the figures.` };
+    }
+    if (!this.employers[slot - 1]) {
+      return { ok: false, reason: `There is no employer ${slot}.` };
+    }
+    const [removed] = this.employers.splice(slot - 1, 1);
+    this.recompute();
+    this.changed();
+    return { ok: true, removed: removed.employer };
+  }
+
+  /**
+   * Load one of the synthetic filers, replacing the desk.
+   *
+   * :param id: The sample's id.
+   * :return: What was loaded, or a refusal.
+   */
+  loadSample(id) {
+    const filer = SampleData.filer(id);
+    if (!filer) {
+      return { ok: false, reason: `There is no sample called "${id}". The samples are ${SampleData.FILERS.map((f) => f.id).join(" and ")}.` };
+    }
+    this.reset();
+    this.filer = { name: filer.name, pin: filer.pin, sample: filer.id };
+    this.employers = filer.employers.map((p9) => ({ ...p9, source: "sample P9 (synthetic)" }));
+    this.recompute();
+    this.changed();
+    return { ok: true, sample: filer.id, story: filer.story, employers: this.employers.map((p9) => p9.employer) };
+  }
+
+  /**
+   * Set the reliefs and deductions that are not on the P9. Leaves fields that are not
+   * given as they are.
+   *
+   * :param input: Any RELIEF_FIELDS amounts and disabilityCertificate.
+   * :return: The reliefs now on the desk, or a refusal.
+   */
+  setReliefs(input) {
+    if (this.pack) {
+      return { ok: false, reason: `Return pack ${this.pack.reference} is final. Start a new desk to change it.` };
+    }
+    const next = { ...this.reliefs };
+    try {
+      for (const field of RELIEF_FIELDS) {
+        if (Object.hasOwn(input, field.key)) {
+          next[field.key] = TaxEngine.shillings(input[field.key]) || 0;
+        }
+      }
+    } catch (error) {
+      return { ok: false, reason: error.message };
+    }
+    if (Object.hasOwn(input, "disabilityCertificate")) {
+      next.disabilityCertificate = input.disabilityCertificate === true;
+    }
+    this.reliefs = next;
+    this.recompute();
+    this.changed();
+    return { ok: true, reliefs: { ...next } };
+  }
+
+  /**
+   * Work out the return from the figures on the desk and show it.
+   *
+   * :return: The worksheet, or a refusal.
+   */
+  computeReturn() {
+    const computed = TaxEngine.computeReturn(this.employers, this.reliefs);
+    if (!computed.ok) {
+      return computed;
+    }
+    this.result = computed;
+    this.changed();
+    return { ok: true, ...DeskState.worksheetSummary(computed) };
+  }
+
+  /**
+   * Where each worksheet figure goes on the iTax return.
+   *
+   * :return: The steps and fields, or a refusal when there is no worksheet yet.
+   */
+  itaxMap() {
+    if (!this.result) {
+      return { ok: false, reason: "There is no worksheet yet. Add a P9 and compute the return first." };
+    }
+    return { ok: true, ...ItaxMap.forReturn(this.result, this.employers.length) };
+  }
+
+  /**
+   * Check, without changing anything, that the return pack can be made final.
+   *
+   * :param expectedBalance: The balance the visitor was shown.
+   * :return: The details the confirmation shows, or a refusal.
+   */
+  checkFinalise(expectedBalance) {
+    if (this.pack) {
+      return { ok: false, reason: `This desk already has a final return pack, ${this.pack.reference}.` };
+    }
+    if (!this.result) {
+      return { ok: false, reason: "Compute the return before you make the pack final." };
+    }
+    if (Number(expectedBalance) !== this.result.balance) {
+      return { ok: false, reason: `The balance is now ${this.result.balance}, not ${expectedBalance}: the figures changed. Check the worksheet again.` };
+    }
+    return {
+      ok: true,
+      outcome: this.result.outcome,
+      balance: this.result.balance,
+      employers: this.employers.map((p9) => p9.employer),
+      taxDue: this.result.taxDue,
+      payeDeducted: this.result.payeDeducted,
+    };
+  }
+
+  /**
+   * Make the return pack final: lock the figures under a reference, ready to copy into
+   * iTax. Cannot be undone; a change needs a new desk.
+   *
+   * :param expectedBalance: The balance the visitor confirmed.
+   * :param now: The time, for tests.
+   * :return: The pack's reference and outcome, or a refusal.
+   */
+  finalisePack(expectedBalance, now = new Date()) {
+    const check = this.checkFinalise(expectedBalance);
+    if (!check.ok) {
+      return check;
+    }
+    const stamp = now.toISOString();
+    const reference = `UD-${TaxRules.YEAR}-${stamp.slice(5, 10).replace("-", "")}${stamp.slice(11, 16).replace(":", "")}-${String(this.result.taxDue % 997).padStart(3, "0")}`;
+    this.pack = {
+      reference,
+      finalisedAt: stamp,
+      outcome: this.result.outcome,
+      amount: Math.abs(this.result.balance),
+      worksheet: DeskState.worksheetSummary(this.result),
+      itax: ItaxMap.forReturn(this.result, this.employers.length),
+    };
+    this.changed();
+    return { ok: true, reference, outcome: this.pack.outcome, amount: this.pack.amount, next: "Print or save the pack from the page, then file on iTax before 30 April 2027." };
+  }
+
+  /**
+   * Hand the typed share code to the runtime as private context, for the employer's site.
+   *
+   * :return: The employer and whether a code is there, with the code in sly_data.
+   */
+  employerShare() {
+    const site = EMPLOYER_SITES.find((entry) => entry.id === this.employerLink.site);
+    if (!site) {
+      return { ok: false, reason: "Choose your employer in the Import from your employer box first." };
+    }
+    if (!this.employerLink.shareCode) {
+      return { ok: false, reason: "Type the one-time P9 share code from your employer's HR site in the Import from your employer box on this page. Do not type it in the chat." };
+    }
+    return {
+      ok: true,
+      employerSite: site.name,
+      partnerTool: site.tool,
+      shareCodeReady: true,
+      sly_data: { p9_share_code: this.employerLink.shareCode },
+    };
+  }
+
+  /**
+   * Fill an employer slot from the P9 an employer's site sent back as private context.
+   *
+   * :param figures: The p9_figures private context, or nothing.
+   * :return: What was filled, without the figures' identifiers, or a refusal.
+   */
+  applyEmployerP9(figures) {
+    if (!figures || typeof figures !== "object") {
+      return { ok: false, reason: "No P9 has arrived from the employer's site yet. Ask the employer's site for it first (the visitor approves the request)." };
+    }
+    const slot = this.employers.findIndex((p9) => p9.employer === figures.employer) + 1 || this.employers.length + 1;
+    const input = { slot, employer: figures.employer };
+    for (const field of P9_FIELDS) {
+      input[field.key] = figures[field.key];
+    }
+    const filled = this.fillP9(input, `imported from ${figures.employer}'s HR site`);
+    if (!filled.ok) {
+      return filled;
+    }
+    this.employers[filled.slot - 1].months = figures.months || 12;
+    this.employerLink.shareCode = "";
+    this.changed();
+    return { ok: true, slot: filled.slot, employer: figures.employer, fieldsFilled: P9_FIELDS.length, year: figures.year };
+  }
+}

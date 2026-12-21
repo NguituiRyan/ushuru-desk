@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ushuru Desk — get your 2026 Kenya tax return ready</title>
+  <meta name="description" content="An open agentic website that prepares the annual income tax return for salaried Kenyans: reads your P9, finds reliefs, works out refund or tax due, and maps every figure to iTax. You file yourself.">
+  <link rel="agent-manifest" href="./agent-manifest.json">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./assistant.css">
+  <script type="module" src="./js/app.js"></script>
+  <script type="module" src="./site.js"></script>
+</head>
+<body>
+  <a class="skip" href="#desk">Skip to the desk</a>
+  <header class="top">
+    <div class="wrap top-row">
+      <a class="brand" href="./" aria-label="Ushuru Desk home">
+        <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><rect x="3" y="2" width="26" height="28" rx="5" fill="#0b5d3b"/><path d="M9 10h14M9 15h14M9 20h8" stroke="#f2c14e" stroke-width="2.4" stroke-linecap="round"/><circle cx="23" cy="22" r="4" fill="#f2c14e"/></svg>
+        <span>Ushuru Desk</span>
+      </a>
+      <nav class="top-nav" aria-label="Sections">
+        <a href="#desk">Prepare</a>
+        <a href="#file">File on iTax</a>
+        <a href="#rules">Rules</a>
+        <a href="#open">For other sites</a>
+        <a class="ask-link" href="#assistant">Ask the desk</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Year of income 2026 · file 1 January – 30 April 2027 · two months earlier than before</p>
+      <h1>Your tax return, ready before you open iTax.</h1>
+      <p class="lede">Ushuru Desk reads your P9, finds the reliefs you missed, and works out your refund or the tax you still owe, line by line. Its assistant fetches your P9 from your employer's site with your OK, then tells you exactly what to type on iTax.</p>
+      <ul class="promises">
+        <li><strong>Prep only.</strong> You file on iTax yourself. Never type your iTax password here.</li>
+        <li><strong>Code does the maths.</strong> Tax is worked out by this page's own functions, not guessed by AI.</li>
+        <li><strong>Your key, your browser.</strong> The assistant runs in your browser on the AI provider you choose.</li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="wrap layout">
+    <main id="desk" class="desk" tabindex="-1">
+      <section class="card" aria-labelledby="step1">
+        <div class="card-head">
+          <span class="step">1</span>
+          <div>
+            <h2 id="step1">Your P9 figures</h2>
+            <p class="muted">Your employer gives you a P9 for 2026. Type its yearly totals, import it from your employer, or try a sample.</p>
+          </div>
+        </div>
+        <div class="samples" role="group" aria-label="Sample filers">
+          <span class="muted small">Try a sample (synthetic data):</span>
+          <button type="button" class="chip" data-sample="wanjiru">Wanjiru · one job</button>
+          <button type="button" class="chip" data-sample="brian">Brian · two jobs</button>
+          <button type="button" class="chip ghost" id="new-desk">Start over</button>
+        </div>
+
+        <details class="import" id="import-box">
+          <summary>Import from your employer <span class="tag">agent-to-agent</span></summary>
+          <p class="small">Your employer's HR site gives you a one-time P9 share code. Type it here, not in the chat. Then ask the assistant to import your P9. It asks your permission before contacting the employer's site, and the code and your salary figures travel as private context: no AI model ever reads them.</p>
+          <div class="import-row">
+            <label>Employer
+              <select id="employer-site">
+                <option value="savanna">Savanna Logistics Ltd (sample employer site)</option>
+              </select>
+            </label>
+            <label>P9 share code
+              <input id="share-code" autocomplete="off" spellcheck="false" placeholder="e.g. SAV-XXXX-XXXX" maxlength="20">
+            </label>
+          </div>
+          <p class="small">No code? Open <a id="employer-link" href="#" target="_blank" rel="noopener">the sample employer's HR site</a> and copy a demo share code.</p>
+        </details>
+
+        <div id="employers" class="employers"></div>
+        <button type="button" id="add-employer" class="link-button">+ Add another employer (two jobs in 2026)</button>
+      </section>
+
+      <section class="card" aria-labelledby="step2">
+        <div class="card-head">
+          <span class="step">2</span>
+          <div>
+            <h2 id="step2">Reliefs not on your P9</h2>
+            <p class="muted">Most missed money is here. Only add what your employer did not already deduct.</p>
+          </div>
+        </div>
+        <form id="reliefs" class="grid-form" autocomplete="off"></form>
+      </section>
+
+      <section class="card result-card" aria-labelledby="step3" aria-live="polite">
+        <div class="card-head">
+          <span class="step">3</span>
+          <div>
+            <h2 id="step3">Your 2026 return</h2>
+            <p class="muted">Worked out by this page's code from the 2026 rules. Each line names its rule.</p>
+          </div>
+        </div>
+        <div id="outcome" class="outcome empty">Add your P9 figures to see your result.</div>
+        <div id="worksheet"></div>
+        <ul id="findings" class="findings"></ul>
+        <div class="pack-row">
+          <button type="button" id="finalise" class="primary" disabled>Make the return pack final</button>
+          <button type="button" id="print" class="secondary" disabled>Print or save the pack</button>
+          <p id="pack-status" class="small muted"></p>
+        </div>
+      </section>
+
+      <section class="card" id="file" aria-labelledby="step4">
+        <div class="card-head">
+          <span class="step">4</span>
+          <div>
+            <h2 id="step4">File it on iTax yourself</h2>
+            <p class="muted">The desk never logs in for you. Here is what to do and what to type.</p>
+          </div>
+        </div>
+        <div id="itax"><p class="muted">Your filing steps appear once the return is worked out.</p></div>
+      </section>
+
+      <section class="card" id="rules" aria-labelledby="rules-h">
+        <h2 id="rules-h">The 2026 rules the desk uses</h2>
+        <p class="muted small">From the Income Tax Act as amended up to the Finance Act 2025 and the Tax Laws (Amendment) Act 2024. Check anything you are unsure of with KRA or a tax adviser.</p>
+        <dl id="rule-list" class="rule-list"></dl>
+      </section>
+
+      <section class="card" id="open" aria-labelledby="open-h">
+        <h2 id="open-h">For other agentic websites</h2>
+        <p>Ushuru Desk publishes a small public agent network, <code>kenya_paye</code>, that any open agentic website can call. Payroll tools, HR portals, loan or rent sites can work out Kenyan PAYE and net pay, or explain a relief, from the same tested code. Point your agent at:</p>
+        <pre class="url-box" id="paye-url">https://…/kenya_paye</pre>
+        <p class="small muted">Its <code>compute_paye</code> and <code>get_tax_rules</code> actions are shared through this site's action bridge with every site, read-only. The manifest is <a href="./agent-manifest.json">agent-manifest.json</a>.</p>
+      </section>
+    </main>
+
+    <aside class="side" aria-label="Assistant">
+      <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+        <h2 id="assistant-heading">Ask the desk</h2>
+        <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <div data-ns-slot="settings"></div>
+        </div>
+        <details class="assistant-note">
+          <summary>What the assistant sends, and to whom</summary>
+          <p>Your messages and this page's figures go to the AI provider you choose in AI model settings. Your name, KRA PIN and P9 share code never do: the share code and imported salary figures travel between the two sites as private context that no model reads.</p>
+          <p>The assistant asks before it contacts your employer's site, and the page asks before anything that cannot be undone. With no key, a scripted demo model on this site walks through the same agents and tools.</p>
+        </details>
+      </section>
+    </aside>
+  </div>
+
+  <footer class="foot">
+    <div class="wrap foot-row">
+      <p>Ushuru Desk is a preparation tool. It is not affiliated with the Kenya Revenue Authority and does not file returns. Sample people and employers are made up.</p>
+      <p class="credit">Built by <a href="https://rytrix.co.ke" target="_blank" rel="noopener">Rytrix</a></p>
+    </div>
+  </footer>
+
+  <dialog id="page-confirm" class="assistant-review" aria-labelledby="page-confirm-title">
+    <h2 id="page-confirm-title" tabindex="-1">Make this return pack final?</h2>
+    <p>The figures below are locked under a reference. To change anything after this, start a new desk.</p>
+    <dl id="page-confirm-details"></dl>
+    <button type="button" value="confirm" id="page-confirm-yes">Make it final</button>
+    <button type="button" value="decline" class="assistant-decline" id="page-confirm-no">Keep editing</button>
+  </dialog>
+</body>
+</html>

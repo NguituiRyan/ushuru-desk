@@ -1,0 +1,118 @@
+{
+  "brand": "Ushuru Desk",
+  "networks": [
+    {
+      "name": "ushuru_desk",
+      "front_man": "ushuru_desk",
+      "hocon": "./ushuru_desk.network.json",
+      "description": "Get your 2026 tax return ready: P9, reliefs, refund or tax due, and what to type on iTax. You file yourself.",
+      "tags": [
+        "agentified-website",
+        "tax",
+        "kenya",
+        "personal-finance"
+      ],
+      "sample_queries": [
+        "Load the Brian sample and tell me why he owes tax.",
+        "I paid 4,000 shillings a month for life insurance in 2026. Does that help?",
+        "Import my P9 from my employer.",
+        "What do I type on iTax, step by step?",
+        "Make my return pack final.",
+        "Can you file the return on iTax for me?"
+      ]
+    },
+    {
+      "name": "kenya_paye",
+      "front_man": "paye_calculator",
+      "hocon": "./kenya_paye.network.json",
+      "description": "Kenyan PAYE and net pay for 2026, and the tax rules with sources, for other agentic websites.",
+      "tags": [
+        "tax",
+        "kenya",
+        "payroll",
+        "public-tool"
+      ],
+      "sample_queries": [
+        "What is the PAYE and net pay on a gross salary of KES 150,000 a month?",
+        "How much insurance relief can an employee get in 2026?",
+        "File my tax return for me."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "/api/demo/v1",
+    "mock": true,
+    "byok_router": "https://api.otari.ai/api/v1",
+    "note": "With no key, a scripted demo model on this site follows the same network so visitors can see the flow. Add your own key in AI model settings to run it on a real model."
+  },
+  "allowed_peers": [
+    "https://savanna-hr.vercel.app"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls only the sample employer site in allowed_peers, after the visitor agrees."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "ushuru_desk",
+    "front_man": "ushuru_desk",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#0b5d3b"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "ushuru_desk",
+        "front_man": "ushuru_desk",
+        "aliases": [
+          "ushuru_desk"
+        ],
+        "url": "ushuru_desk"
+      },
+      {
+        "network": "kenya_paye",
+        "front_man": "paye_calculator",
+        "aliases": [
+          "kenya_paye",
+          "paye_calculator"
+        ],
+        "url": "kenya_paye"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_desk_state",
+      "get_tax_rules",
+      "load_sample",
+      "fill_p9",
+      "set_reliefs",
+      "compute_return",
+      "get_itax_map",
+      "get_employer_share",
+      "apply_employer_p9",
+      "finalise_return_pack",
+      "compute_paye"
+    ]
+  }
+}

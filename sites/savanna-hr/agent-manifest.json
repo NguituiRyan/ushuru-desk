@@ -1,0 +1,84 @@
+{
+  "brand": "Savanna Logistics HR (sample)",
+  "networks": [
+    {
+      "name": "savanna_hr",
+      "front_man": "hr_desk",
+      "hocon": "./savanna_hr.network.json",
+      "description": "Staff portal assistant of a sample Kenyan employer: payslips, leave, and P9 sharing with a tax site the employee chooses.",
+      "tags": [
+        "agentified-website",
+        "hr",
+        "payroll",
+        "kenya",
+        "sample"
+      ],
+      "sample_queries": [
+        "How much leave do I have left?",
+        "Make a P9 share code so I can do my tax return.",
+        "What would my PAYE and net pay be on KES 150,000 a month?",
+        "Change my bank details."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "/api/demo/v1",
+    "mock": true,
+    "byok_router": "https://api.otari.ai/api/v1",
+    "note": "With no key, a scripted demo model on this site follows the same network. Add your own key in AI model settings to run it on a real model."
+  },
+  "allowed_peers": [
+    "https://ushuru-desk.vercel.app"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls only Ushuru Desk's public PAYE network, after the visitor agrees."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "savanna_hr",
+    "front_man": "hr_desk",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#1b3a5b"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "savanna_hr",
+        "front_man": "hr_desk",
+        "aliases": [
+          "savanna_hr",
+          "hr_desk"
+        ],
+        "url": "savanna_hr"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_hr_state",
+      "create_share_code",
+      "share_p9"
+    ]
+  }
+}

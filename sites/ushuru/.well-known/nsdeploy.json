@@ -1,0 +1,26 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "ushuru_desk",
+      "front_man": "ushuru_desk",
+      "aliases": [
+        "ushuru_desk"
+      ],
+      "url": "ushuru_desk"
+    },
+    {
+      "network": "kenya_paye",
+      "front_man": "paye_calculator",
+      "aliases": [
+        "kenya_paye",
+        "paye_calculator"
+      ],
+      "url": "kenya_paye"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}
