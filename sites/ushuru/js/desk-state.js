@@ -153,6 +153,8 @@ export class DeskState {
       insuranceRelief: result.insuranceRelief,
       taxDue: result.taxDue,
       payeDeducted: result.payeDeducted,
+      // Only when tax due and PAYE differ by payroll rounding the balance leaves out.
+      ...(result.roundingNote ? { roundingDifference: result.roundingDifference, roundingNote: result.roundingNote } : {}),
       lines: result.lines.map((line) => ({ label: line.label, amount: line.amount, rule: line.rule })),
       findings: result.findings.map((finding) => finding.message),
     };
@@ -324,6 +326,7 @@ export class DeskState {
       employers: this.employers.map((p9) => p9.employer),
       taxDue: this.result.taxDue,
       payeDeducted: this.result.payeDeducted,
+      roundingDifference: this.result.roundingDifference,
     };
   }
 
@@ -351,7 +354,14 @@ export class DeskState {
       itax: ItaxMap.forReturn(this.result, this.employers.length),
     };
     this.changed();
-    return { ok: true, reference, outcome: this.pack.outcome, amount: this.pack.amount, next: "Print or save the pack from the page, then file on iTax before 30 April 2027." };
+    return {
+      ok: true,
+      reference,
+      outcome: this.pack.outcome,
+      amount: this.pack.amount,
+      ...(this.result.roundingNote ? { roundingNote: this.result.roundingNote } : {}),
+      next: "Print or save the pack from the page, then file on iTax before 30 April 2027.",
+    };
   }
 
   /**

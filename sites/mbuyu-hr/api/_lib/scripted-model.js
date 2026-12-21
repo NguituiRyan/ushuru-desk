@@ -154,7 +154,9 @@ function describeWorksheet(sheet) {
     ? `**Refund due: ${money(-sheet.balance)}.**`
     : sheet.outcome === "tax_to_pay"
       ? `**Tax still to pay: ${money(sheet.balance)}** by 30 April 2027.`
-      : "**No balance:** your PAYE matches the tax due.";
+      : sheet.roundingNote
+        ? `**No balance:** ${sheet.roundingNote}`
+        : "**No balance:** your PAYE matches the tax due.";
   const lines = [`${headline} Tax due is ${money(sheet.taxDue)} on taxable income of ${money(sheet.taxable)}; PAYE already paid is ${money(sheet.payeDeducted)}.`];
   for (const finding of (sheet.findings || []).slice(0, 2)) {
     lines.push(`- ${finding}`);
@@ -303,7 +305,8 @@ function itaxStep(tools, request, done) {
   if (!map.result?.ok) return say(map.result?.reason || "There is no worksheet yet.");
   const steps = map.result.steps.map((step, index) => `${index + 1}. ${step}`).join("\n");
   const rows = map.result.fields.map((field) => `| ${field.section.split(" · ")[0]} · ${field.field.replace(/ \(.*\)$/, "")} | ${field.value} |`).join("\n");
-  return say(`${steps}\n\n| iTax part | Your figure |\n|---|---|\n${rows}\n\nYou log in and submit yourself. Deadline: 30 April 2027.`);
+  const rounding = map.result.roundingNote ? `\n\n${map.result.roundingNote}` : "";
+  return say(`${steps}\n\n| iTax part | Your figure |\n|---|---|\n${rows}${rounding}\n\nYou log in and submit yourself. Deadline: 30 April 2027.`);
 }
 
 /** paye_calculator (kenya_paye), for other sites. */

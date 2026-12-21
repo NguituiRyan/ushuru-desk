@@ -104,7 +104,7 @@ class SiteActions {
   static computeReturn() {
     return {
       name: "compute_return",
-      description: "Work out the 2026 return from the figures on the desk with the site's own code and show it on the page: taxable income, tax by band, reliefs, tax due, PAYE paid and the balance (outcome refund_due, tax_to_pay or nil_balance), each line with its rule, plus findings such as double personal relief. Returns the worksheet, or ok false when a P9 is missing. Report its numbers exactly; never do the sums yourself.",
+      description: "Work out the 2026 return from the figures on the desk with the site's own code and show it on the page: taxable income, tax by band, reliefs, tax due, PAYE paid and the balance (outcome refund_due, tax_to_pay or nil_balance), each line with its rule, plus findings such as double personal relief. Returns the worksheet, or ok false when a P9 is missing. Report its numbers exactly; never do the sums yourself. When the worksheet has a roundingNote, tax due and PAYE differ by under KES 50 of monthly payroll rounding (the P9's tax charged, column L, can differ from the worksheet's tax by the same amount) and the balance is 0 on purpose: give the visitor that note in one line. It is not an error and does not stop the pack being made final.",
       effect: "write",
       inputSchema: { type: "object", properties: {}, additionalProperties: false },
       execute: () => App.page.computeReturn(),
@@ -146,7 +146,7 @@ class SiteActions {
   static finalisePack() {
     return {
       name: "finalise_return_pack",
-      description: "Make the visitor's 2026 return pack final: lock the worksheet and iTax figures under a reference the visitor keeps. It cannot be undone; a change needs a new desk. Call it only when the visitor asks to finalise or lock the pack. Pass the balance from compute_return. The browser asks the visitor to confirm. Returns the reference and outcome, or ok false with the reason, such as the figures having changed.",
+      description: "Make the visitor's 2026 return pack final: lock the worksheet and iTax figures under a reference the visitor keeps. It cannot be undone; a change needs a new desk. Call it only when the visitor asks to finalise or lock the pack. Pass the balance from compute_return. The browser asks the visitor to confirm. Returns the reference and outcome, or ok false with the reason, such as the figures having changed. A worksheet roundingNote (payroll rounding under KES 50) is no reason to hold back.",
       effect: "irreversible",
       inputSchema: {
         type: "object",

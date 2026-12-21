@@ -14,6 +14,7 @@ import { LlmClient, MODEL_REPLY_ERRORS } from "../sites/ushuru/runtime/llm.js";
 import { linkNote } from "../sites/ushuru/runtime/cruse-render.js";
 import { HIDDEN_FRAME_TIMEOUT_MS } from "../sites/ushuru/runtime/action-transport.js";
 import { DeskState } from "../sites/ushuru/js/desk-state.js";
+import { DeskView } from "../sites/ushuru/js/desk-view.js";
 import { SampleData } from "../sites/ushuru/js/sample-data.js";
 import { nextStep } from "../sites/ushuru/api/_lib/scripted-model.js";
 import { Payroll } from "../sites/mbuyu-hr/js/payroll.js";
@@ -463,4 +464,74 @@ test("the demo model, as the example caller, asks kenya_paye with amounts only a
 test("a partner's hidden bridge frame gets 25 s before the runtime asks to open its window", () => {
   assert.equal(HIDDEN_FRAME_TIMEOUT_MS, 25000);
   assert.match(read("ushuru/runtime/action-transport.js"), /popup \? 120000 : HIDDEN_FRAME_TIMEOUT_MS\)/);
+});
+
+test("payroll rounding under KES 50 is named on the page and in the action result, never called nil silently", () => {
+  // Brian's Mbuyu P9, imported on its own: tax due 299,560 against PAYE 299,556.
+  const desk = new DeskState();
+  desk.applyEmployerP9(HrState.p9ForCode("MBY-3HBR-9XTA").p9);
+  const sheet = desk.computeReturn();
+  assert.equal(sheet.outcome, "nil_balance");
+  assert.equal(sheet.balance, 0);
+  assert.equal(sheet.taxDue - sheet.payeDeducted, 4);
+  assert.equal(sheet.roundingDifference, 4);
+  assert.equal(sheet.roundingNote, "Tax due and PAYE differ by KES 4: monthly payroll rounding, under the desk's KES 50 limit, so no balance is shown. iTax may still show KES 4 to pay; if it does, pay what iTax shows.");
+  assert.ok(sheet.findings.some((finding) => finding.startsWith("Apart from KES 4 of monthly payroll rounding, your PAYE matches the tax due")));
+  assert.ok(!sheet.findings.some((finding) => finding.startsWith("Your PAYE matches the tax due")));
+  assert.equal(desk.summary().worksheet.roundingNote, sheet.roundingNote);
+  // The iTax map, the final dialog and the final pack say it too.
+  assert.equal(desk.itaxMap().roundingNote, sheet.roundingNote);
+  assert.equal(DeskView.packDetails(desk.checkFinalise(0)).Result, "No balance (KES 4 of payroll rounding left out)");
+  const pack = desk.finalisePack(0, new Date("2027-02-01T09:30:00Z"));
+  assert.equal(pack.ok, true);
+  assert.equal(pack.roundingNote, sheet.roundingNote);
+  // The other way round: PAYE a little over the tax due (Grace's P9).
+  const over = TaxEngine.computeReturn([Payroll.p9(Staff.byId("grace"), Staff.EMPLOYER)]);
+  assert.equal(over.balance, 0);
+  assert.equal(over.roundingDifference, -2);
+  assert.match(over.roundingNote, /^Tax due and PAYE differ by KES 2: .* iTax may still show KES 2 as overpaid\.$/);
+  // The page shows the line under the outcome, and the iTax map under its table.
+  const view = read("ushuru/js/desk-view.js");
+  assert.match(view, /rounding\.className = "rounding";\n\s+rounding\.textContent = result\.roundingNote;/);
+  assert.match(view, /rounding\.textContent = map\.roundingNote;/);
+});
+
+test("exact balances carry no rounding note, and the demo's figures stay as the video shows them", () => {
+  const brian = new DeskState();
+  brian.loadSample("brian");
+  const owed = brian.computeReturn();
+  assert.equal(owed.balance, 90851);
+  assert.equal(owed.roundingNote, undefined);
+  assert.equal(DeskView.packDetails(brian.checkFinalise(90851)).Result, "Tax to pay: KES 90,851");
+  const wanjiru = new DeskState();
+  wanjiru.loadSample("wanjiru");
+  wanjiru.setReliefs({ insurancePremiums: 48000 });
+  const refund = wanjiru.computeReturn();
+  assert.equal(refund.balance, -7195);
+  assert.equal(refund.roundingNote, undefined);
+  assert.equal(wanjiru.itaxMap().roundingNote, undefined);
+  // An exact nil balance keeps its old words.
+  const exact = TaxEngine.computeReturn([{ employer: "x", grossPay: 1200000, payeDeducted: TaxEngine.computeReturn([{ employer: "x", grossPay: 1200000 }]).taxDue }]);
+  assert.equal(exact.roundingNote, null);
+  assert.ok(exact.findings.some((finding) => finding.message.startsWith("Your PAYE matches the tax due")));
+  // Brian's Mbuyu P9 as the employer's page and the video show it: no December true-up.
+  const p9 = Payroll.p9(Staff.byId("brian"), Staff.EMPLOYER);
+  assert.equal(p9.chargeablePay, 1303200);
+  assert.equal(p9.taxCharged, 328356);
+  assert.equal(p9.payeDeducted, 299556);
+});
+
+test("the demo model and the action descriptions report the rounding line instead of treating it as an error", () => {
+  const desk = new DeskState();
+  desk.applyEmployerP9(HrState.p9ForCode("MBY-3HBR-9XTA").p9);
+  const sheet = desk.computeReturn();
+  const done = [["website_get_desk_state", { status: "succeeded", result: desk.summary() }], ["website_get_employer_share", { status: "succeeded", result: { ok: true, partnerTool: "mbuyu_hr" } }], ["mbuyu_hr", { cruse: 1, text: "Shared." }], ["website_apply_employer_p9", { status: "succeeded", result: { ok: true, employer: "Mbuyu Freight Ltd (fictional)", slot: 1 } }], ["website_compute_return", { status: "succeeded", result: sheet }]];
+  const reply = nextStep(body("Import my P9 from my employer.", DESK_TOOLS, done)).say;
+  assert.match(reply, /\*\*No balance:\*\* Tax due and PAYE differ by KES 4: monthly payroll rounding/);
+  assert.doesNotMatch(reply, /your PAYE matches the tax due\./);
+  const guide = nextStep(body("What do I type on iTax?", ["website_get_itax_map"], [["website_get_itax_map", { status: "succeeded", result: { ok: true, ...desk.itaxMap() } }]])).say;
+  assert.match(guide, /\| T · Balance \| KES 0 \|\n\nTax due and PAYE differ by KES 4/);
+  const actions = read("ushuru/site-actions.js");
+  assert.match(actions, /When the worksheet has a roundingNote, tax due and PAYE differ by under KES 50 of monthly payroll rounding \(the P9's tax charged, column L, can differ from the worksheet's tax by the same amount\) and the balance is 0 on purpose: give the visitor that note in one line\. It is not an error and does not stop the pack being made final\./);
+  assert.match(actions, /A worksheet roundingNote \(payroll rounding under KES 50\) is no reason to hold back\./);
 });

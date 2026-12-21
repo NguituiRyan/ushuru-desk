@@ -26,6 +26,9 @@ export const RELIEF_FIELDS = [
 ];
 
 export class TaxEngine {
+  /** A gap between tax due and PAYE under this many shillings is payroll rounding. */
+  static ROUNDING_LIMIT = 50;
+
   /**
    * Turn a value into whole shillings, refusing anything that is not a sum of money.
    *
@@ -127,9 +130,11 @@ export class TaxEngine {
     const personalRelief = TaxRules.PERSONAL_RELIEF;
     const taxDue = Math.max(0, banded.tax - personalRelief - insuranceRelief);
     // Payroll works month by month and the return year by year, so a few shillings of
-    // rounding is normal. Under KES 50 either way counts as no balance.
+    // rounding is normal. Under KES 50 either way counts as no balance, and the result
+    // says so in roundingNote rather than calling the difference nil.
     const exactBalance = taxDue - p9.payeDeducted;
-    const balance = Math.abs(exactBalance) < 50 ? 0 : exactBalance;
+    const balance = Math.abs(exactBalance) < TaxEngine.ROUNDING_LIMIT ? 0 : exactBalance;
+    const roundingDifference = exactBalance - balance;
 
     const lines = [
       { id: "gross", label: "Employment income (P9 column D)", amount: p9.grossPay, rule: null },
@@ -170,11 +175,31 @@ export class TaxEngine {
       taxDue,
       payeDeducted: p9.payeDeducted,
       balance,
-      roundingDifference: exactBalance - balance,
+      roundingDifference,
+      roundingNote: TaxEngine.roundingNote(roundingDifference),
       outcome: balance > 0 ? "tax_to_pay" : balance < 0 ? "refund_due" : "nil_balance",
       lines,
-      findings: TaxEngine.findings(employers, p9, { taxable, tax: banded.tax, insuranceRelief, own, pension, balance }),
+      findings: TaxEngine.findings(employers, p9, { taxable, tax: banded.tax, insuranceRelief, own, pension, balance, roundingDifference }),
     };
+  }
+
+  /**
+   * Say, in one plain line, that tax due and PAYE differ by a little payroll rounding
+   * that the desk leaves out of the balance. KRA publishes no small-balance rule the desk
+   * can cite, so the line only says what iTax may show.
+   *
+   * :param difference: Tax due less PAYE, when it is under the limit; 0 when they match.
+   * :return: The line, or null when tax due and PAYE match exactly.
+   */
+  static roundingNote(difference) {
+    if (!difference) {
+      return null;
+    }
+    const amount = `KES ${Math.abs(difference).toLocaleString("en-KE")}`;
+    const itax = difference > 0
+      ? `iTax may still show ${amount} to pay; if it does, pay what iTax shows.`
+      : `iTax may still show ${amount} as overpaid.`;
+    return `Tax due and PAYE differ by ${amount}: monthly payroll rounding, under the desk's KES ${TaxEngine.ROUNDING_LIMIT} limit, so no balance is shown. ${itax}`;
   }
 
   /**
@@ -220,7 +245,12 @@ export class TaxEngine {
         message: `Your P9's tax charged (column L) is ${money(p9.taxCharged)}; the 2026 bands give ${money(computed.tax)} on the desk's taxable income.`,
       });
     }
-    if (computed.balance === 0) {
+    if (computed.balance === 0 && computed.roundingDifference) {
+      findings.push({
+        kind: "info",
+        message: `Apart from ${money(Math.abs(computed.roundingDifference))} of monthly payroll rounding, your PAYE matches the tax due, so the desk shows no balance. You still have to file the return by 30 April 2027.`,
+      });
+    } else if (computed.balance === 0) {
       findings.push({
         kind: "info",
         message: "Your PAYE matches the tax due, so you neither owe nor get a refund. You still have to file the return by 30 April 2027.",

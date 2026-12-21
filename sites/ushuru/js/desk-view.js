@@ -246,6 +246,13 @@ export class DeskView {
     const small = this.doc.createElement("span");
     small.textContent = `Tax due ${money(result.taxDue)} · PAYE already paid ${money(result.payeDeducted)}`;
     outcome.append(big, small);
+    if (result.roundingNote) {
+      // A few shillings apart is payroll rounding: say so, never call it nil silently.
+      const rounding = this.doc.createElement("span");
+      rounding.className = "rounding";
+      rounding.textContent = result.roundingNote;
+      outcome.append(rounding);
+    }
 
     const table = this.doc.createElement("table");
     table.className = "sheet";
@@ -335,7 +342,14 @@ export class DeskView {
     const scroller = this.doc.createElement("div");
     scroller.className = "table-scroll";
     scroller.append(table);
-    box.append(steps, scroller, caution);
+    box.append(steps, scroller);
+    if (map.roundingNote) {
+      const rounding = this.doc.createElement("p");
+      rounding.className = "small";
+      rounding.textContent = map.roundingNote;
+      box.append(rounding);
+    }
+    box.append(caution);
   }
 
   buildRules() {
@@ -403,7 +417,13 @@ export class DeskView {
       "Employers": check.employers.join(", "),
       "Tax due": money(check.taxDue),
       "PAYE already paid": money(check.payeDeducted),
-      "Result": check.outcome === "refund_due" ? `Refund due: ${money(-check.balance)}` : check.outcome === "tax_to_pay" ? `Tax to pay: ${money(check.balance)}` : "No balance",
+      "Result": check.outcome === "refund_due"
+        ? `Refund due: ${money(-check.balance)}`
+        : check.outcome === "tax_to_pay"
+          ? `Tax to pay: ${money(check.balance)}`
+          : check.roundingDifference
+            ? `No balance (${money(Math.abs(check.roundingDifference))} of payroll rounding left out)`
+            : "No balance",
       "After this": "The figures are locked. You still file on iTax yourself.",
     };
   }

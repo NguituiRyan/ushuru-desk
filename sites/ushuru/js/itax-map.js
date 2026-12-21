@@ -47,6 +47,7 @@ export class ItaxMap {
     return {
       outcome: result.outcome,
       balance: result.balance,
+      ...(result.roundingNote ? { roundingNote: result.roundingNote } : {}),
       deadline: TaxRules.FILING_DEADLINE,
       steps,
       fields,

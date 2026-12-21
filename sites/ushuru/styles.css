@@ -123,6 +123,7 @@ label.flash input, label.flash { animation: flash 1.6s ease-out; }
 .outcome.tax_to_pay { background: var(--amber-wash); border: 1px solid #efd9a0; }
 .outcome.tax_to_pay strong { color: var(--amber-ink); }
 .outcome.nil_balance { background: #eef1f6; border: 1px solid #d6dce8; }
+.outcome .rounding { margin-top: 6px; font-size: 0.86rem; }
 
 .sheet { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .sheet caption { text-align: left; font: 700 0.95rem var(--serif); padding-bottom: 6px; color: var(--ink-soft); }
