@@ -1,0 +1,10 @@
+.env
+.env*
+!.env.example
+node_modules/
+.vercel/
+*.log
+.DS_Store
+scratch/
+video/out/
+video/node_modules/
