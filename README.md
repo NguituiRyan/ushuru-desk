@@ -74,6 +74,18 @@ Visitor's browser
 | Ushuru Desk | `kenya_paye` | `paye_calculator` (front), `tax_rules_guide` | **A community tool:** any site can call `https://ushuru-desk.vercel.app/kenya_paye` for monthly PAYE, NSSF, housing levy, SHIF and net pay under the 2026 rules |
 | Mbuyu Freight HR | `mbuyu_hr` | `hr_desk`, and the partner `kenya_paye` | A fictional employer's staff portal: payslips, leave and P9 sharing |
 
+### The community tool: `kenya_paye`
+
+Open **https://ushuru-desk.vercel.app/kenya_paye** in a browser for its guide: what it does, what to send and what comes back, privacy and the consent card, the rules with their sources, its limits, and the copy-paste lines a site adds to call it. Agents use the same address as a network URL: the reference runtime reads `/agent-manifest.json` beside it and runs the network named `kenya_paye`, and never fetches the address itself. The guide is `sites/ushuru/kenya_paye/index.html`, served there by a rewrite in `sites/ushuru/vercel.json`.
+
+A calling site adds three things, the same lines Mbuyu Freight HR uses ([mbuyu_hr.hocon](sites/mbuyu-hr/mbuyu_hr.hocon), and a test checks the guide against it):
+
+1. `"link_labels": { "https://ushuru-desk.vercel.app/kenya_paye": "Ushuru Desk PAYE calculator" }` at the top of its `.hocon`;
+2. the URL in the calling agent's `tools`, and a "How to work" line saying when to ask it;
+3. `"allowed_peers": ["https://ushuru-desk.vercel.app"]` and a closed `peer_policy` in its `agent-manifest.json`.
+
+Its two actions, `compute_paye` and `get_tax_rules`, are read-only and shared through the action bridge with every site (`callerOrigins: ["*"]`), since they return only public rules and arithmetic. The caller's visitor sees a consent card before their browser contacts Ushuru Desk; the network then runs in that browser, on the caller's router and the visitor's key.
+
 **Site actions** (the tax maths is done by the page's code, never by the model):
 
 | Action | Effect | What it does |
@@ -108,7 +120,8 @@ Visitor's browser
 
 ```
 sites/ushuru/        Ushuru Desk: index.html, js/ (tax engine, desk state, iTax map), site-actions.js,
-                     ushuru_desk.hocon, kenya_paye.hocon, api/demo (scripted model), runtime/ (reference, unedited)
+                     ushuru_desk.hocon, kenya_paye.hocon, kenya_paye/ (the network's guide page),
+                     api/demo (scripted model), runtime/ (reference, unedited)
 sites/mbuyu-hr/      Mbuyu Freight HR (fictional): payroll, staff, share codes, bridge/bridge-actions.js
 scripts/build.mjs    Builds and checks every network
 scripts/dev.mjs      Serves both sites locally (8090, 8091) with the production headers

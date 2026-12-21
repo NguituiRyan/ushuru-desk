@@ -3,9 +3,13 @@
 //
 //   node --test tests/
 import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import { TaxEngine } from "../sites/ushuru/js/tax-engine.js";
+import { TaxRules } from "../sites/ushuru/js/tax-rules.js";
+import { parseHocon } from "../sites/ushuru/runtime/hocon.js";
+import { RemoteRegistry } from "../sites/ushuru/runtime/remote.js";
 import { DeskState } from "../sites/ushuru/js/desk-state.js";
 import { SampleData } from "../sites/ushuru/js/sample-data.js";
 import { nextStep } from "../sites/ushuru/api/_lib/scripted-model.js";
@@ -182,4 +186,97 @@ test("the public kenya_paye network passes rule questions to its rules guide, wh
   assert.deepEqual(nextStep(body("How much insurance relief can an employee get in 2026?", front)).call, { name: "tax_rules_guide", args: { request: "How much insurance relief can an employee get in 2026?" } });
   assert.equal(nextStep(body("What is the PAYE on KES 150,000 a month?", front)).call.name, "website_compute_paye");
   assert.equal(nextStep(body("How much insurance relief can an employee get in 2026?", ["website_get_tax_rules"])).call.name, "website_get_tax_rules");
+});
+
+// The kenya_paye guide: one address serves people the guide and agents the network.
+const SITES = new URL("../sites/", import.meta.url);
+const read = (file) => readFileSync(new URL(file, SITES), "utf8");
+const PAYE_URL = "https://ushuru-desk.vercel.app/kenya_paye";
+const GUIDE = "ushuru/kenya_paye/index.html";
+
+/** The text of a <pre> on the guide, by its id, as the copy button copies it. */
+function snippet(id) {
+  const match = read(GUIDE).match(new RegExp(`<pre class="[^"]*" id="${id}">([\\s\\S]*?)</pre>`));
+  assert.ok(match, `the guide has no snippet ${id}`);
+  return match[1].replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, "\"").replace(/&amp;/g, "&");
+}
+
+test("the network URL serves the guide to people, and agents still read it as the kenya_paye network", () => {
+  const vercel = JSON.parse(read("ushuru/vercel.json"));
+  assert.deepEqual(vercel.rewrites, [{ source: "/kenya_paye", destination: "/kenya_paye/index.html" }]);
+  assert.ok(existsSync(new URL(GUIDE, SITES)));
+  // The guide's folder is not a site: no manifest there, so nothing reads it as one.
+  assert.ok(!existsSync(new URL("ushuru/kenya_paye/agent-manifest.json", SITES)));
+  // A caller's runtime reads the address as the site's folder plus a network name, and
+  // fetches only the manifest there, never the address itself.
+  const peer = RemoteRegistry.peerOf(PAYE_URL, "https://mbuyu-hr.vercel.app");
+  assert.equal(peer.folder, "https://ushuru-desk.vercel.app");
+  assert.equal(peer.name, "kenya_paye");
+  const manifest = JSON.parse(read("ushuru/agent-manifest.json"));
+  const entry = manifest.networks.find((network) => network.name === peer.name);
+  assert.equal(entry.hocon, "./kenya_paye.network.json");
+  assert.ok(manifest.linking.exports.some((link) => link.url === peer.name));
+});
+
+test("the guide's copy-paste lines are the ones Mbuyu Freight HR runs", () => {
+  const mbuyu = parseHocon(read("mbuyu-hr/mbuyu_hr.hocon"));
+  const labels = parseHocon(`{${snippet("snippet-labels")}}`).link_labels;
+  assert.deepEqual(labels, { [PAYE_URL]: "Ushuru Desk PAYE calculator" });
+  assert.deepEqual(labels, mbuyu.link_labels);
+  const agent = parseHocon(`{${snippet("snippet-agent").replace("...\n", "")}}`);
+  assert.deepEqual(agent.tools, [PAYE_URL]);
+  const line = agent.instructions.split("\n").find((text) => text.includes("ask kenya_paye"));
+  assert.ok(mbuyu.tools[0].instructions.includes(line), "the How to work line differs from Mbuyu's");
+  assert.ok(mbuyu.tools[0].tools.includes(PAYE_URL));
+  const peers = JSON.parse(`{${snippet("snippet-manifest")}}`);
+  const mbuyuManifest = JSON.parse(read("mbuyu-hr/agent-manifest.json"));
+  assert.deepEqual(peers.allowed_peers, mbuyuManifest.allowed_peers);
+  assert.equal(peers.peer_policy.mode, "closed");
+  assert.equal(snippet("network-url"), PAYE_URL);
+  assert.match(snippet("snippet-check"), new RegExp(`check_partner\\.mjs ${PAYE_URL} --origin`));
+});
+
+test("the guide's example answer and result are what compute_paye returns", () => {
+  const pay = TaxEngine.monthlyPaye({ grossMonthly: 150000 });
+  const raw = read(GUIDE).match(/<details class="raw">[\s\S]*?<pre class="code">([\s\S]*?)<\/pre>/)[1];
+  assert.deepEqual(JSON.parse(raw), pay);
+  const money = (n) => `KES ${n.toLocaleString("en-KE")}`;
+  const answer = read(GUIDE).match(/<pre class="quote answer">([\s\S]*?)<\/pre>/)[1];
+  for (const amount of [pay.deductions.nssf, pay.deductions.housingLevy, pay.deductions.shif, pay.deductions.paye, pay.netMonthly]) {
+    assert.ok(answer.includes(money(amount)), `the example answer lacks ${money(amount)}`);
+  }
+  // The demo model's answer, which a caller gets with no key, says the same.
+  const step = nextStep(body("What is the PAYE and net pay on a gross salary of KES 150,000 a month?", ["website_compute_paye", "tax_rules_guide"], [["website_compute_paye", { status: "succeeded", result: pay }]]));
+  assert.equal(step.say, answer.replace("Net pay KES 103,618.", "**Net pay KES 103,618.**"));
+});
+
+test("the guide lists every 2026 rule the desk uses, with its source", () => {
+  const html = read(GUIDE);
+  for (const rule of TaxRules.CATALOG) {
+    assert.ok(html.includes(`<dt>${rule.title}</dt>`), `the guide lacks the rule ${rule.title}`);
+    assert.ok(html.includes(`href="${rule.source}"`), `the guide lacks the source of ${rule.title}`);
+  }
+});
+
+test("the guide's links to this site's files lead to files that exist", () => {
+  const html = read(GUIDE);
+  const local = [...html.matchAll(/(?:href|src)="(\/[^"#]*)"/g)].map((match) => match[1]);
+  assert.ok(local.includes("/kenya_paye.network.json") && local.includes("/agent-manifest.json"));
+  for (const path of local) {
+    const file = path.endsWith("/") ? `${path}index.html` : path;
+    assert.ok(existsSync(new URL(`ushuru${file}`, SITES)), `${path} is not a file of the site`);
+  }
+});
+
+test("the home page links to the guide and shows the real network URL", () => {
+  const home = read("ushuru/index.html");
+  assert.ok(home.includes(`<pre class="url-box" id="paye-url">${PAYE_URL}</pre>`));
+  assert.ok(home.includes(`<a href="./kenya_paye">`));
+});
+
+test("every page a visitor can reach carries the Built by Rytrix credit", () => {
+  const credit = `Built by <a href="https://rytrix.co.ke" target="_blank" rel="noopener">Rytrix</a>`;
+  for (const page of ["ushuru/index.html", "ushuru/404.html", GUIDE, "mbuyu-hr/index.html", "mbuyu-hr/404.html"]) {
+    assert.ok(read(page).includes(credit), `${page} has no Rytrix credit`);
+  }
 });

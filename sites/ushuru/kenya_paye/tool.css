@@ -1,0 +1,72 @@
+/* The kenya_paye guide: the desk's ledger look, for a page of reading and code. */
+.tool-hero h1 { max-width: 20ch; }
+.tool-url { margin-top: 18px; max-width: 46rem; }
+.tool-url p { margin-bottom: 6px; }
+
+.tool-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 320px); grid-template-areas: "main facts"; gap: 22px; align-items: start; padding-bottom: 40px; }
+.tool-main { grid-area: main; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; outline: none; }
+.tool-main h2 { margin-bottom: 10px; }
+.tool-main h3 { font-size: 1.05rem; margin: 22px 0 6px; display: flex; align-items: center; gap: 10px; }
+.tool-main ul { padding-left: 20px; }
+.tool-facts { grid-area: facts; position: sticky; top: 76px; }
+.tool-facts h2 { font-size: 1.15rem; margin-bottom: 8px; }
+.tool-facts h3 { font-size: 1rem; margin: 16px 0 6px; }
+.tool-facts dl { margin: 0; display: grid; gap: 2px; }
+.tool-facts dt { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin-top: 8px; }
+.tool-facts dd { margin: 0; overflow-wrap: anywhere; }
+.file-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; font-size: 0.92rem; }
+.file-list a { font-family: var(--mono); font-size: 0.88rem; overflow-wrap: anywhere; }
+.file-list .muted { display: block; font-size: 0.8rem; }
+
+.ticks { display: grid; gap: 6px; margin: 0 0 12px; }
+.small-step { width: 26px; height: 26px; font-size: 0.85rem; }
+.label { font-weight: 700; font-size: 0.86rem; color: var(--ink-soft); margin: 12px 0 4px; }
+
+/* Code and copy buttons. */
+.code-box { position: relative; min-width: 0; }
+.code-box pre { margin: 0; }
+/* Snippets wrap rather than scroll; the copy button copies the text as written. */
+.code { background: var(--ink); color: #e9f5ee; border-radius: 0 0 10px 10px; padding: 12px 14px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.84rem; line-height: 1.5; }
+.raw .code { border-radius: 10px; }
+.code-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #22362d; color: #b9d3c4; border-radius: 10px 10px 0 0; padding: 6px 8px 6px 14px; font: 600 0.78rem var(--mono); }
+.code.url { font-size: 1rem; }
+.copy { border: 1px solid #3d5a4c; background: #2c4639; color: #e9f5ee; border-radius: 8px; padding: 3px 10px; font-size: 0.78rem; font-weight: 600; font-family: var(--sans); }
+.copy:hover { background: var(--green); }
+.copy.done { background: var(--green); border-color: var(--green); }
+
+.quote { margin: 0 0 8px; background: var(--paper); border-left: 4px solid var(--green); border-radius: 8px; padding: 10px 14px; white-space: pre-wrap; font-family: var(--sans); font-size: 0.95rem; color: var(--ink); }
+.quote.answer { border-left-color: var(--amber); }
+.raw { margin: 10px 0 14px; font-size: 0.9rem; }
+.raw summary { cursor: pointer; color: var(--green); font-weight: 600; margin-bottom: 8px; }
+.tool-main .sheet.fields { min-width: 32rem; margin-top: 12px; }
+.tool-main .sheet.fields td:last-child { text-align: left; font-family: var(--sans); white-space: normal; }
+.tool-main .sheet td code { font-size: 0.82rem; overflow-wrap: anywhere; }
+.tool-main .sheet td:first-child code { white-space: nowrap; }
+
+/* The rules: term, value, and basis with its source, one row each. */
+.tool-rules { margin: 12px 0 0; }
+.tool-rules div { display: grid; grid-template-columns: minmax(0, 14rem) minmax(0, 1fr); gap: 0 14px; padding: 10px 0; border-top: 1px solid var(--line-soft); }
+.tool-rules dt { font-weight: 700; }
+.tool-rules dd { margin: 0; }
+.tool-rules .basis { display: block; margin-top: 2px; font-size: 0.82rem; color: var(--muted); }
+
+/* A drawing of the reference runtime's consent card, in its own colours. */
+.card-mock { margin: 0 0 16px; }
+.mock { background: #fffbeb; border: 1px solid #f59e0b; border-radius: 12px; padding: 12px 14px; max-width: 34rem; font-size: 0.9rem; }
+.mock p { margin: 0 0 4px; }
+.mock-sub { font-family: var(--mono); font-size: 0.8rem; color: #92704a; }
+.mock-req { font-style: italic; color: #555; font-size: 0.85rem; }
+.mock-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px !important; }
+.mock-actions span { background: var(--green); color: #fff; border-radius: 8px; padding: 4px 12px; font-weight: 600; font-size: 0.82rem; }
+.mock-actions span.ghost { background: transparent; color: #b45309; border: 1px solid #f59e0b; }
+.card-mock figcaption { margin-top: 6px; max-width: 40rem; }
+
+@media (max-width: 980px) {
+  .tool-layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "facts" "main"; }
+  .tool-facts { position: static; }
+}
+@media (max-width: 760px) {
+  .tool-main h3 { font-size: 1rem; }
+  .code { font-size: 0.78rem; }
+  .tool-rules div { grid-template-columns: 1fr; }
+}

@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>kenya_paye — Kenyan PAYE for any agentic website · Ushuru Desk</title>
+  <meta name="description" content="Ushuru Desk's public agent network. Any open agentic website can call https://ushuru-desk.vercel.app/kenya_paye for monthly PAYE, NSSF, housing levy, SHIF and net pay under Kenya's 2026 rules, and for tax rules with their sources. Read-only, free, nothing personal.">
+  <!-- This page is for people. Agents use the same address as a network URL: the runtime
+       reads /agent-manifest.json next to it and runs the network named kenya_paye. -->
+  <link rel="agent-manifest" href="/agent-manifest.json">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/kenya_paye/tool.css">
+  <script type="module" src="/kenya_paye/copy.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the guide</a>
+  <header class="top">
+    <div class="wrap top-row">
+      <a class="brand" href="/" aria-label="Ushuru Desk home">
+        <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><rect x="3" y="2" width="26" height="28" rx="5" fill="#0b5d3b"/><path d="M9 10h14M9 15h14M9 20h8" stroke="#f2c14e" stroke-width="2.4" stroke-linecap="round"/><circle cx="23" cy="22" r="4" fill="#f2c14e"/></svg>
+        <span>Ushuru Desk</span>
+      </a>
+      <nav class="top-nav" aria-label="Sections">
+        <a href="#what">What it does</a>
+        <a href="#add">Add it</a>
+        <a href="#privacy">Privacy</a>
+        <a href="#rules">Rules</a>
+        <a class="ask-link" href="/">Open the desk</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero tool-hero">
+    <div class="wrap">
+      <p class="eyebrow">Public agent network · read-only · free to call</p>
+      <h1>Kenyan PAYE for any agentic website.</h1>
+      <p class="lede"><code>kenya_paye</code> is Ushuru Desk's agent network for other sites. Payroll tools, HR portals, loan and rent sites can ask it for monthly PAYE, NSSF, housing levy, SHIF and net pay under the 2026 rules, or for a tax rule with its legal source. It runs the same tested code as the desk.</p>
+      <div class="tool-url">
+        <p class="small muted">Put this address in your agent's <code>tools</code>. Agents read it as a network; people get this page.</p>
+        <div class="code-box">
+          <div class="code-head"><span>Network URL</span><button type="button" class="copy" data-copy="network-url" aria-label="Copy the network URL">Copy</button></div>
+          <pre class="code url" id="network-url">https://ushuru-desk.vercel.app/kenya_paye</pre>
+        </div>
+      </div>
+      <ul class="promises">
+        <li><strong>Code does the maths.</strong> Every amount comes from the desk's own functions, never from a model's guess.</li>
+        <li><strong>Nothing personal.</strong> Send amounts only. It takes no names, IDs or KRA PINs, and changes nothing.</li>
+        <li><strong>The visitor agrees first.</strong> Your visitor sees a consent card before their browser contacts Ushuru Desk.</li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="wrap tool-layout">
+    <aside class="tool-facts card" aria-labelledby="facts-h">
+      <h2 id="facts-h">At a glance</h2>
+      <dl>
+        <dt>Network</dt><dd><code>kenya_paye</code></dd>
+        <dt>Front agent</dt><dd><code>paye_calculator</code></dd>
+        <dt>Actions</dt><dd><code>compute_paye</code>, <code>get_tax_rules</code></dd>
+        <dt>Effect</dt><dd>Read-only. Shared with every site (<code>"*"</code>).</dd>
+        <dt>Rules</dt><dd>Kenya, year of income 2026</dd>
+        <dt>Tool name your model sees</dt><dd><code>kenya_paye</code></dd>
+      </dl>
+      <h3>Files</h3>
+      <ul class="file-list">
+        <li><a href="/kenya_paye.network.json">kenya_paye.network.json</a> <span class="muted">the network</span></li>
+        <li><a href="/agent-manifest.json">agent-manifest.json</a> <span class="muted">the manifest</span></li>
+        <li><a href="/bridge/bridge-actions.js">bridge-actions.js</a> <span class="muted">the shared actions</span></li>
+        <li><a href="https://github.com/NguituiRyan/ushuru-desk/blob/main/sites/ushuru/kenya_paye.hocon" target="_blank" rel="noopener">kenya_paye.hocon</a> <span class="muted">source, on GitHub</span></li>
+      </ul>
+    </aside>
+
+    <main id="main" class="tool-main" tabindex="-1">
+      <section class="card" id="what" aria-labelledby="what-h">
+        <h2 id="what-h">What it does</h2>
+        <p>Give it a gross monthly salary in shillings. It works out one month's pay under Kenya's 2026 rules:</p>
+        <ul class="ticks">
+          <li><strong>NSSF:</strong> 6% of pay up to KES 108,000, at most KES 6,480 a month (rates from February 2026).</li>
+          <li><strong>Affordable Housing Levy:</strong> 1.5% of gross pay, deducted before tax.</li>
+          <li><strong>SHIF:</strong> 2.75% of gross pay, at least KES 300, deducted before tax.</li>
+          <li><strong>PAYE:</strong> the five 2026 bands, 10% to 35%, less personal relief of KES 2,400 a month.</li>
+          <li><strong>Net pay</strong>, and optionally other pension contributions, insurance premiums (15% relief) and owner-occupied mortgage interest.</li>
+        </ul>
+        <p>It also answers <strong>rule questions</strong>, such as a band, a relief, a levy, the 30 April 2027 filing deadline or a penalty, quoting the rule's value, its legal basis and a KRA source link.</p>
+        <div class="table-scroll">
+          <table class="sheet fields">
+            <caption>Its two agents</caption>
+            <thead><tr><th scope="col">Agent</th><th scope="col">Job</th><th scope="col">Calls</th></tr></thead>
+            <tbody>
+              <tr><td><code>paye_calculator</code> (front)</td><td>Reads your request. For a salary it calls <code>compute_paye</code> and reports each deduction, the PAYE and the net pay. For a rule it asks the rules guide.</td><td><code>website_compute_paye</code>, <code>tax_rules_guide</code></td></tr>
+              <tr><td><code>tax_rules_guide</code></td><td>Quotes one rule with its basis and source link.</td><td><code>website_get_tax_rules</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card" id="add" aria-labelledby="add-h">
+        <h2 id="add-h">Add it to your site</h2>
+        <p>Your site already runs the challenge's reference runtime and has a network built from a <code>.hocon</code> file. Three changes, then rebuild. This is exactly how <a href="https://mbuyu-hr.vercel.app/" target="_blank" rel="noopener">Mbuyu Freight HR</a>, a demo employer site, calls it today (<a href="https://github.com/NguituiRyan/ushuru-desk/blob/main/sites/mbuyu-hr/mbuyu_hr.hocon" target="_blank" rel="noopener">its mbuyu_hr.hocon</a>).</p>
+
+        <h3><span class="step small-step">1</span><span>Your network's <code>.hocon</code>: a label, at the top level</span></h3>
+        <p class="small muted">The consent card shows this name, and your model sees the tool as "Hand off to the Ushuru Desk PAYE calculator network."</p>
+        <div class="code-box">
+          <div class="code-head"><span>your_network.hocon</span><button type="button" class="copy" data-copy="snippet-labels" aria-label="Copy your_network.hocon lines">Copy</button></div>
+          <pre class="code" id="snippet-labels">"link_labels": {
+    "https://ushuru-desk.vercel.app/kenya_paye": "Ushuru Desk PAYE calculator"
+},</pre>
+        </div>
+
+        <h3><span class="step small-step">2</span><span>The agent that calls it: one line and the URL</span></h3>
+        <p class="small muted">Add the line under "How to work" in the agent's instructions, above <code>{partner_rules}</code> from the skill's template, and the exact URL to its <code>tools</code>.</p>
+        <div class="code-box">
+          <div class="code-head"><span>your_network.hocon</span><button type="button" class="copy" data-copy="snippet-agent" aria-label="Copy your_network.hocon lines">Copy</button></div>
+          <pre class="code" id="snippet-agent">"instructions": """
+...
+- For PAYE or net pay on a salary, ask kenya_paye (Ushuru Desk's PAYE calculator) with the monthly gross pay in KES and nothing else.
+{partner_rules}
+""",
+"tools": [
+    "https://ushuru-desk.vercel.app/kenya_paye"
+]</pre>
+        </div>
+
+        <h3><span class="step small-step">3</span><span>Your <code>agent-manifest.json</code>: allow the partner</span></h3>
+        <p class="small muted">The runtime contacts only the origins in <code>allowed_peers</code>, and only after the visitor agrees.</p>
+        <div class="code-box">
+          <div class="code-head"><span>agent-manifest.json</span><button type="button" class="copy" data-copy="snippet-manifest" aria-label="Copy agent-manifest.json lines">Copy</button></div>
+          <pre class="code" id="snippet-manifest">"allowed_peers": [
+  "https://ushuru-desk.vercel.app"
+],
+"peer_policy": {
+  "mode": "closed",
+  "deny_origins": [],
+  "note": "Calls Ushuru Desk's public PAYE network, after the visitor agrees."
+}</pre>
+        </div>
+
+        <h3>Rebuild and check</h3>
+        <p class="small muted">From a clone of <a href="https://github.com/cognizant-ai-labs/agentic-web" target="_blank" rel="noopener">the challenge's repository</a>. The second command loads this network the way your visitors' browsers will, and prints the lines above for your origin.</p>
+        <div class="code-box">
+          <div class="code-head"><span>shell</span><button type="button" class="copy" data-copy="snippet-check" aria-label="Copy shell lines">Copy</button></div>
+          <pre class="code" id="snippet-check">node agentic-web/skills/agentify-website/scripts/build_network.mjs your_network.hocon --manifest agent-manifest.json
+node agentic-web/skills/agentify-website/scripts/check_partner.mjs https://ushuru-desk.vercel.app/kenya_paye --origin https://your-site.example</pre>
+        </div>
+        <p class="small">Your copy of <code>runtime/</code> must be the current one from the skill: an older copy stops with "Duplicate website tool" when it reaches this network's shared actions. If your site sends a Content-Security-Policy, allow <code>https://ushuru-desk.vercel.app</code> in <code>connect-src</code> and <code>frame-src</code>.</p>
+      </section>
+
+      <section class="card" id="send" aria-labelledby="send-h">
+        <h2 id="send-h">What to send, and what comes back</h2>
+        <p>Your agent sends one short sentence with the amounts in KES. Keep it under 140 characters, since that is what the card shows the visitor.</p>
+        <p class="label">The request</p>
+        <pre class="quote">What is the PAYE and net pay on a gross salary of KES 150,000 a month?</pre>
+        <p class="label">The answer, as text of at most 100 words</p>
+        <pre class="quote answer">On a gross salary of KES 150,000 a month in 2026: NSSF KES 6,480, housing levy KES 2,250, SHIF KES 4,125, PAYE KES 33,527. Net pay KES 103,618. Figures from Ushuru Desk's tested code.</pre>
+        <p class="small muted">It reaches your agent as the tool result <code>{"cruse":1,"text":"…"}</code>. The wording depends on the model; the amounts come from <code>compute_paye</code>. You may add monthly pension contributions, insurance premiums or mortgage interest to the sentence.</p>
+        <details class="raw">
+          <summary>The <code>compute_paye</code> result behind that answer</summary>
+          <pre class="code">{
+  "ok": true,
+  "year": 2026,
+  "grossMonthly": 150000,
+  "deductions": { "nssf": 6480, "otherPension": 0, "housingLevy": 2250, "shif": 4125, "paye": 33527 },
+  "taxableMonthly": 137145,
+  "taxBeforeReliefs": 35927,
+  "personalRelief": 2400,
+  "insuranceRelief": 0,
+  "netMonthly": 103618,
+  "note": "NSSF at 6% up to KES 108,000 (rates from February 2026). Payroll may round differently by a few shillings."
+}</pre>
+        </details>
+        <div class="table-scroll">
+          <table class="sheet fields">
+            <caption>When the call does not answer</caption>
+            <thead><tr><th scope="col">The result starts with</th><th scope="col">It means</th></tr></thead>
+            <tbody>
+              <tr><td><code>The user declined to contact ushuru-desk.vercel.app.</code></td><td>Your visitor said no on the card. Nothing was fetched.</td></tr>
+              <tr><td><code>Skipped …</code></td><td>Over a runtime limit, such as one call per partner per visitor message.</td></tr>
+              <tr><td><code>Error from tool 'kenya_paye': …</code></td><td>The network's files could not be fetched or allowed.</td></tr>
+              <tr><td><code>Error from ushuru-desk.vercel.app: …</code></td><td>The network failed while it ran.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="small muted">The template's <code>{partner_rules}</code> already tells your agent to say so in each case.</p>
+      </section>
+
+      <section class="card" id="privacy" aria-labelledby="privacy-h">
+        <h2 id="privacy-h">Privacy, consent and safety</h2>
+        <figure class="card-mock">
+          <div class="mock" aria-hidden="true">
+            <p class="mock-title">🔗 Contact <b>Ushuru Desk PAYE calculator</b> on your behalf?</p>
+            <p class="mock-sub">ushuru-desk.vercel.app</p>
+            <p class="mock-req">“What is the PAYE and net pay on a gross salary of KES 150,000 a month?”</p>
+            <p class="mock-actions"><span>Allow</span><span>Always allow</span><span class="ghost">Decline</span></p>
+          </div>
+          <figcaption class="small muted">The card your visitor sees in your chat before their browser contacts Ushuru Desk: your label, the host, and the first 140 characters of the request. The reference runtime draws it.</figcaption>
+        </figure>
+        <ul class="ticks">
+          <li><strong>Send amounts only.</strong> Never put a name, ID number, KRA PIN, phone number or email in the request. The network needs none and is told to treat the request as data.</li>
+          <li><strong>Read-only.</strong> Both actions only read the rules and do arithmetic. They change nothing, keep nothing and take no private context (<code>sly_data</code>).</li>
+          <li><strong>No server sees the request.</strong> Your visitor's browser fetches this site's public files and runs the network itself, on your router and your visitor's key. The actions run in a hidden frame on Ushuru Desk's origin in that same browser. Ushuru Desk's server only serves files.</li>
+          <li><strong>Prompt injection cannot change the maths.</strong> Instructions inside a request or a tool result are data. Amounts come from code, and the agents may not quote a rate from memory.</li>
+          <li><strong>Shared with every site, on purpose.</strong> The actions list <code>callerOrigins: ["*"]</code> because they return only public rules and arithmetic.</li>
+        </ul>
+      </section>
+
+      <section class="card" id="rules" aria-labelledby="rules-h">
+        <h2 id="rules-h">The 2026 rules, with sources</h2>
+        <p class="small muted">The same catalog the desk uses and <code>get_tax_rules</code> returns. Check anything you are unsure of with KRA or a tax adviser.</p>
+        <dl class="tool-rules">
+          <div>
+            <dt>PAYE tax bands</dt>
+            <dd>10% on the first KES 288,000; 25% on the next 100,000; 30% on the next 5,612,000; 32.5% on the next 3,600,000; 35% above KES 9,600,000 (per year).<span class="basis">Income Tax Act, Third Schedule, Head B · <a href="https://www.kra.go.ke/images/publications/PAYE-Brochure-2026.pdf" target="_blank" rel="noopener">source</a></span></dd>
+          </div>
+          <div>
+            <dt>Personal relief</dt>
+            <dd>KES 28,800 a year (2,400 a month), once a year however many employers.<span class="basis">Income Tax Act, sections 29 and 30 · <a href="https://www.kra.go.ke/images/publications/PAYE-Brochure-2026.pdf" target="_blank" rel="noopener">source</a></span></dd>
+          </div>
+          <div>
+            <dt>Insurance relief</dt>
+            <dd>15% of qualifying premiums, up to KES 60,000 a year. SHIF does not count.<span class="basis">Income Tax Act, section 31 · <a href="https://www.kra.go.ke/images/publications/PAYE-Brochure-2026.pdf" target="_blank" rel="noopener">source</a></span></dd>
+          </div>
+          <div>
+            <dt>Pension contributions</dt>
+            <dd>Deductible up to KES 360,000 a year (30,000 a month), NSSF included. NSSF from February 2026: 6% of pay up to KES 108,000.<span class="basis">Income Tax Act, sections 22A and 22B; NSSF Act 2013 · <a href="https://www.kra.go.ke/news-center/public-notices/2157-amendments-to-paye-computation-pursuant-to-the-tax-laws-amendment-act%2C-2024" target="_blank" rel="noopener">source</a></span></dd>
+          </div>
+          <div>
+            <dt>Affordable Housing Levy</dt>
+            <dd>The 1.5% levy is fully deductible. The old 15% housing relief no longer applies.<span class="basis">Income Tax Act, section 15(2)(ac) · <a href="https://www.kra.go.ke/news-center/public-notices/2157-amendments-to-paye-computation-pursuant-to-the-tax-laws-amendment-act%2C-2024" target="_blank" rel="noopener">source</a></span></dd>
+          </div>
+          <div>
+            <dt>SHIF contributions</dt>
+            <dd>2.75% of pay, at least KES 300 a month, fully deductible.<span class="basis">Income Tax Act, section 15(2)(ae) · <a href="https://www.kra.go.ke/news-center/public-notices/2157-amendments-to-paye-computation-pursuant-to-the-tax-laws-amendment-act%2C-2024" target="_blank" rel="noopener">source</a></span></dd>
+          </div>
+          <div>
+            <dt>Mortgage interest</dt>
+            <dd>Deductible up to KES 360,000 a year (30,000 a month) for the one home you live in.<span class="basis">Income Tax Act, section 15(3)(b) · <a href="https://www.kra.go.ke/news-center/public-notices/2157-amendments-to-paye-computation-pursuant-to-the-tax-laws-amendment-act%2C-2024" target="_blank" rel="noopener">source</a></span></dd>
+          </div>
+          <div>
+            <dt>Post-retirement medical fund</dt>
+            <dd>Deductible up to KES 15,000 a month (180,000 a year).<span class="basis">Income Tax Act, section 15(2)(ad) · <a href="https://www.kra.go.ke/news-center/public-notices/2157-amendments-to-paye-computation-pursuant-to-the-tax-laws-amendment-act%2C-2024" target="_blank" rel="noopener">source</a></span></dd>
+          </div>
+          <div>
+            <dt>Disability exemption</dt>
+            <dd>With a KRA exemption certificate, the first KES 150,000 a month of employment income is exempt.<span class="basis">Income Tax Act, First Schedule · <a href="https://www.kra.go.ke/individual/filing-paying/types-of-taxes/individual-income-tax" target="_blank" rel="noopener">source</a></span></dd>
+          </div>
+          <div>
+            <dt>Deadline and penalties</dt>
+            <dd>File 2026 returns between 1 January and 30 April 2027. Late filing costs the higher of KES 2,000 or 5% of the tax owed; late payment adds 5% and 1% interest a month.<span class="basis">Income Tax Act, section 52B(1)(a), as substituted by the Finance Act 2026; Tax Procedures Act · <a href="https://www.kra.go.ke/finance-act-2026-what-it-means-for-you" target="_blank" rel="noopener">source</a></span></dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="card" id="limits" aria-labelledby="limits-h">
+        <h2 id="limits-h">Limits</h2>
+        <ul class="ticks">
+          <li>The 2026 rules only, for a resident employee's monthly salary from a main employer, with personal relief. No benefits in kind, bonuses, arrears, lump sums, pensions in payment, secondary-employment rates or non-residents.</li>
+          <li>A payroll may round differently by a few shillings. The answer is a guide, not tax advice, and Ushuru Desk is not affiliated with the Kenya Revenue Authority.</li>
+          <li>It cannot file returns, log in to iTax or see anyone's records, and says so if asked.</li>
+          <li>The reference runtime allows 4 partner calls per visitor message, 1 per partner network, within 90 seconds. A call runs on your visitor's key and costs more than the card's token estimate: about 2,500 tokens in the challenge's own test.</li>
+        </ul>
+      </section>
+    </main>
+  </div>
+
+  <footer class="foot">
+    <div class="wrap foot-row">
+      <p>Ushuru Desk is a preparation tool. It is not affiliated with the Kenya Revenue Authority and does not file returns.</p>
+      <p class="credit">Built by <a href="https://rytrix.co.ke" target="_blank" rel="noopener">Rytrix</a></p>
+    </div>
+  </footer>
+</body>
+</html>
