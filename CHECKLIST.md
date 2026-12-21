@@ -6,7 +6,7 @@ All times are Nairobi (EAT). **Hard deadline: Mon 11 Jan 2027, 19:00.** Our targ
 |---|---|---|---|
 | 1 | **Register on Devpost** for the Open Agentic Web Challenge (https://cognizant-agenticweb.devpost.com/) from your personal account, as an individual, and accept its rules. | Tue 29 Dec | Accepting terms and creating accounts needs you. |
 | 2 | ~~Choose how you enter~~ **Decided 21 Dec:** you enter alone, as an individual. Add no teammates on Devpost, and do not enter as Rytrix. | done | — |
-| 3 | **Decide the video voice.** The rules say the video "should include the Entrant explaining the Project". The overview page says "(not AI generated)". The office-hour FAQs (24 Nov, 17 Dec) say a voice-over tool or AI dubbing is fine, and the rules prevail. The draft uses the local Kokoro voice reading your own script. If you want zero risk, you could add a 5-second on-camera intro, your call. | Sat 2 Jan | It is your entry and your judgement. |
+| 3 | ~~Decide the video voice~~ **Decided 21 Dec:** always the local Kokoro voice (`af_heart`), reading your own script. The current video stays as it is. (For the record: the rules say the video "should include the Entrant explaining", and the office-hour FAQs allow voice-over tools.) | done | — |
 | 4 | **Watch the draft video** (`video/out/ushuru-desk-demo.mp4`) and say what to change. | Sat 2 Jan | Taste and accuracy. |
 | 5 | **Upload the video to YouTube** as Public or Unlisted (not Private), under 2 minutes, and put the link in `SUBMISSION.md`. | Mon 4 Jan | Your YouTube account. |
 | 6 | *Optional:* paste a **low-limit model key** (Otari, OpenAI or OpenRouter) so we can test with a real model and run the check's real-model step (`CONFORMANCE_OTARI_API_KEY`). It goes in `.env` only. Any spend needs your OK. | Sun 3 Jan | Your account and money. |
@@ -21,6 +21,7 @@ All times are Nairobi (EAT). **Hard deadline: Mon 11 Jan 2027, 19:00.** Our targ
 
 - Rules verified, and Kenya is eligible (see `FACTS.md`).
 - Entrant: Ryan alone, as an individual (rules §3 allow solo entries).
+- Video voice: the local Kokoro voice, as made. No re-recording.
 - Both sites are deployed on Vercel's free plan, and both **pass** the official Stage 1 check (`evidence/`).
 - The P9 import between the live sites is tested end to end.
 - The employer is plainly fictional: Mbuyu Freight is labelled on every page and is not a name a real Kenyan firm trades under (checked 21 Dec).

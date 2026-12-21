@@ -4,7 +4,7 @@
 
 Rebuild it from the repository root, in this order:
 
-1. The narration (Kokoro needs Python 3.12; see the note in the global setup):
+1. The narration (Kokoro needs Python 3.12; point `HYPERFRAMES_PYTHON` at it):
 
    ```bash
    export HYPERFRAMES_PYTHON='<path to python 3.12>'
@@ -25,4 +25,4 @@ Rebuild it from the repository root, in this order:
 
 `shots/` holds six stills from the recording, for the Devpost gallery. `endcard.html` is the closing card.
 
-Rules check: the video is under 2 minutes, shows the real site running in a browser, and uses no third-party logos or music. The voice is a text-to-speech voice-over of our own script. See `CHECKLIST.md` item 3 for the open question about "not AI generated".
+Rules check: the video is under 2 minutes, shows the real site running in a browser, and uses no third-party logos or music. The voice is a text-to-speech voice-over (local Kokoro, `af_heart`) of the entrant's own script, which the office-hour FAQs allow. This was decided on 21 Dec, so the voice stays.
