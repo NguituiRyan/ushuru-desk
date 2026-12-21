@@ -2,8 +2,8 @@
 
 These are the final answers for the Devpost form, in the form's order. **Submitted 21 Dec 2026** by the coordinator from Ryan's Devpost account: https://devpost.com/software/ushuru-desk (editable until the deadline).
 **Entrant:** Ryan Nguitui, alone, as an individual: no teammates, not an organisation entry.
-**Deadline: Mon 11 Jan 2027, 19:00 Nairobi time** (08:00 PT). Target: submit by Thu 7 Jan.
-Only two blanks remain, both Ryan's: the YouTube link (section 8) and, only if he uses Otari, the Otari answers (section 9).
+**Deadline: Mon 11 Jan 2027, 19:00 Nairobi time** (08:00 PT). Edits to the submitted entry must be made before then.
+One blank remains, and only if Ryan tests with Otari: the Otari answers (section 9).
 
 ---
 
@@ -116,6 +116,8 @@ The site comes first. The judges' batch check skips GitHub links anyway: I ran i
 | `4-itax-map.jpg` | Every figure mapped to the pre-filled iTax return |
 | `5-finalise-dialog.jpg` | The page asks before the irreversible step |
 
+On 21 Dec Devpost saved them as thumbnail, share code, consent card, Brian, finalise dialog, P9 imported, iTax map. Drag them back into the order above on the entry's edit page (CHECKLIST item 9a).
+
 ## 8. Video demo link
 
 https://youtu.be/fGe7KVwQxMY (uploaded Public on the Nguitui channel, 21 Dec 2026, Kenyan English voice; captions are burned in, no .srt uploaded. The earlier Kokoro cut, https://youtu.be/0lSAUCexEhk, is set to Private.)
@@ -126,7 +128,7 @@ https://youtu.be/fGe7KVwQxMY (uploaded Public on the Nguitui channel, 21 Dec 202
 
   > Ushuru Desk gets a Kenyan employee's 2026 income tax return ready before they open iTax. Its agents read the P9, find missed reliefs and map every figure to the iTax return. With the visitor's consent, it fetches the P9 from the employer's own agentic website as private context that no AI model reads. Live site: https://ushuru-desk.vercel.app/ · Fictional partner employer: https://mbuyu-hr.vercel.app/ · Code: https://github.com/NguituiRyan/ushuru-desk. All people and employers in the demo are fictional. Not affiliated with the Kenya Revenue Authority. Built for the Open Agentic Web Challenge.
 
-- Subtitles: upload `video/out/ushuru-desk-demo.srt` as English captions, so the transcript is searchable.
+- Subtitles (optional; captions are already burned in): upload `video/out/ushuru-desk-demo.srt` as English captions, so the transcript is searchable.
 
 ## 9. Additional questions
 

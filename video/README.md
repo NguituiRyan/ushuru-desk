@@ -4,10 +4,9 @@
 
 Rebuild it from the repository root, in this order:
 
-1. The narration (Kokoro needs Python 3.12; point `HYPERFRAMES_PYTHON` at it):
+1. The narration (edge-tts, run here under Python 3.12; it needs an internet connection):
 
    ```bash
-   export HYPERFRAMES_PYTHON='<path to python 3.12>'
    for i in 1 2 3 4 5 6 7; do py -3.12 -m edge_tts --voice en-KE-ChilembaNeural --file video/narration/s$i.txt --write-media video/narration/s$i.mp3 && ffmpeg -y -i video/narration/s$i.mp3 -ar 24000 -ac 1 video/narration/s$i.wav; done
    ```
 
