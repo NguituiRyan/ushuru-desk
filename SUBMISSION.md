@@ -1,6 +1,7 @@
 # Devpost submission draft: Open Agentic Web Challenge
 
 These are draft answers for Ryan to paste into the Devpost form. Nothing has been submitted.
+Ryan enters **alone, as an individual**: no team members and no organisation. The text is written in the first person singular. The Devpost headings ("How we built it" and so on) are the form's own wording.
 **Deadline: Mon 11 Jan 2027, 19:00 Nairobi time** (08:00 PT). Aim to submit by Thu 7 Jan.
 
 ---
@@ -56,7 +57,7 @@ The desk never files, never logs in to iTax, and never asks for a password, KRA 
 
 - **Getting the private-context flow right across origins.** The share code must reach the employer's bridge without ever entering a prompt or the consent card, and the figures must come back only to the page.
 - **Iframe storage is partitioned**, so the employer's bridge cannot see a code created in the employer page's own storage. For the demo, each fictional employee has a fixed code, and the page says so. A real portal would issue random, expiring codes from its server.
-- **Small models and long tool lists.** We kept each agent to a few tools and moved every calculation into site actions, so a small model only has to choose and explain.
+- **Small models and long tool lists.** I kept each agent to a few tools and moved every calculation into site actions, so a small model only has to choose and explain.
 
 ### Accomplishments that we're proud of
 
@@ -97,7 +98,7 @@ open agentic web, neuro-san, agent network, multi-agent, agent-to-agent, sly_dat
 ## Otari (only if Ryan uses an Otari key)
 
 - Otari account email: `<Ryan fills in, if used>`
-- A problem we hit with Otari: `<fill in from real testing, or leave out if Otari is not used>`
+- A problem I hit with Otari: `<fill in from real testing, or leave out if Otari is not used>`
 
 ## Screenshots to upload
 
@@ -112,4 +113,4 @@ Files in `video/shots/` once the video is made:
 
 ## Entrant
 
-Decide: Ryan as an individual, a team with Gitahi Githinji, or Rytrix Technologies Limited as an organisation. See the checklist.
+Individual: Ryan Nguitui, entering alone (decided 21 Dec 2026). Not a team, and not an organisation entry. On Devpost, submit from his personal account and add no teammates.

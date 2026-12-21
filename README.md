@@ -132,4 +132,4 @@ Deploy each folder in `sites/` as its own static project; any host with HTTPS an
 - The tax rules come from the Income Tax Act as amended by the Finance Act 2026, and from KRA guidance. Sources are cited per rule.
 - Ushuru Desk is not affiliated with the Kenya Revenue Authority.
 
-Built by [Rytrix](https://rytrix.co.ke).
+Made by Ryan Nguitui ([@NguituiRyan](https://github.com/NguituiRyan)), who enters the challenge as an individual. The sites' footer credit, "Built by Rytrix", links to his studio at [rytrix.co.ke](https://rytrix.co.ke).
