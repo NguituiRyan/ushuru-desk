@@ -118,9 +118,9 @@ The site comes first. The judges' batch check skips GitHub links anyway: I ran i
 
 ## 8. Video demo link
 
-`<YouTube link: Ryan uploads video/out/ushuru-desk-demo.mp4 as Public or Unlisted, never Private>`
+https://youtu.be/fGe7KVwQxMY (uploaded Public on the Nguitui channel, 21 Dec 2026, Kenyan English voice; captions are burned in, no .srt uploaded. The earlier Kokoro cut, https://youtu.be/0lSAUCexEhk, is set to Private.)
 
-- The file: 1:38, 1280 × 720, a real recording of the live sites, narrated with the local Kokoro voice (`af_heart`) reading the entrant's script. Captions are burned in.
+- The file: 1:42, 1280 × 720, a real recording of the live sites, narrated in Kenyan English (Microsoft's `en-KE-ChilembaNeural` voice, via edge-tts) reading the entrant's script. Captions are burned in. Ryan chose the Kenyan voice on 21 Dec; the earlier Kokoro cut is kept in `video/out/kokoro/`.
 - YouTube title: **Ushuru Desk — an open agentic website for Kenya's 2026 tax return (Open Agentic Web Challenge)**
 - YouTube description:
 
