@@ -144,6 +144,7 @@
 node agentic-web/skills/agentify-website/scripts/check_partner.mjs https://ushuru-desk.vercel.app/kenya_paye --origin https://your-site.example</pre>
         </div>
         <p class="small">Your copy of <code>runtime/</code> must be the current one from the skill: an older copy stops with "Duplicate website tool" when it reaches this network's shared actions. If your site sends a Content-Security-Policy, allow <code>https://ushuru-desk.vercel.app</code> in <code>connect-src</code> and <code>frame-src</code>.</p>
+        <p class="small muted">The Stage 1 checker (<code>conformance/check_site.mjs</code>) checks a whole site: run it on <code>https://ushuru-desk.vercel.app/</code>, the site that publishes this network. <code>check_partner.mjs</code> above is the check for a network you call.</p>
       </section>
 
       <section class="card" id="send" aria-labelledby="send-h">
