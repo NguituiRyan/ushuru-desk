@@ -1,4 +1,4 @@
-// Savanna Logistics' payroll for 2026: each month's payslip and the year's P9, worked out
+// Mbuyu Freight's payroll for 2026: each month's payslip and the year's P9, worked out
 // the way a Kenyan payroll system does it. Every person here is made up.
 //
 // Monthly deductions: NSSF at 6% of pay up to the upper limit (KES 72,000 in January,

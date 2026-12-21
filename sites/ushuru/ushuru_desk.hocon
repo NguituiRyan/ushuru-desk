@@ -32,7 +32,7 @@
 
     # The name the consent card shows for each partner network.
     "link_labels": {
-        "https://savanna-hr.vercel.app/savanna_hr": "Savanna Logistics HR (sample employer site)"
+        "https://mbuyu-hr.vercel.app/mbuyu_hr": "Mbuyu Freight HR (fictional employer)"
     },
 
     "commondefs": {
@@ -92,7 +92,7 @@ How to work:
 - When the visitor gives P9 totals, call website_fill_p9, then website_compute_return.
 - When the visitor mentions insurance premiums, a personal pension, mortgage interest, a post-retirement medical fund or a disability certificate, call website_set_reliefs with their figures, then website_compute_return.
 - When the visitor asks what they can claim, why a number looks wrong, or what their monthly PAYE or net pay would be, ask relief_checker with the facts they gave.
-- To import a P9 from the visitor's employer: call website_get_employer_share. If it says ok, ask savanna_hr (Savanna Logistics HR, the sample employer site) to share the 2026 P9 for the share code it received privately. Then call website_apply_employer_p9 and website_compute_return. Never call savanna_hr without website_get_employer_share first.
+- To import a P9 from the visitor's employer: call website_get_employer_share. If it says ok, ask mbuyu_hr (Mbuyu Freight HR, a fictional demo employer site) to share the 2026 P9 for the share code it received privately. Then call website_apply_employer_p9 and website_compute_return. Never call mbuyu_hr without website_get_employer_share first.
 - When the visitor asks how to file or what to type on iTax, ask itax_guide.
 - Only when the visitor asks to finalise or lock the pack, call website_finalise_return_pack with the balance from the latest worksheet.
 - After compute_return, give the outcome and amount first, then one or two findings.
@@ -120,7 +120,7 @@ How to work:
                 "website_finalise_return_pack",
                 "relief_checker",
                 "itax_guide",
-                "https://savanna-hr.vercel.app/savanna_hr"
+                "https://mbuyu-hr.vercel.app/mbuyu_hr"
             ]
         },
         {

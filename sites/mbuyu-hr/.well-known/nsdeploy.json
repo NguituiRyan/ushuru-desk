@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "mbuyu_hr",
+      "front_man": "hr_desk",
+      "aliases": [
+        "mbuyu_hr",
+        "hr_desk"
+      ],
+      "url": "mbuyu_hr"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

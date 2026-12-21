@@ -1,11 +1,11 @@
 {
-  "brand": "Savanna Logistics HR (sample)",
+  "brand": "Mbuyu Freight HR (fictional)",
   "networks": [
     {
-      "name": "savanna_hr",
+      "name": "mbuyu_hr",
       "front_man": "hr_desk",
-      "hocon": "./savanna_hr.network.json",
-      "description": "Staff portal assistant of a sample Kenyan employer: payslips, leave, and P9 sharing with a tax site the employee chooses.",
+      "hocon": "./mbuyu_hr.network.json",
+      "description": "Staff portal assistant of Mbuyu Freight, a fictional demo employer: payslips, leave, and P9 sharing with a tax site the employee chooses.",
       "tags": [
         "agentified-website",
         "hr",
@@ -37,7 +37,7 @@
   },
   "agent_mcp": {
     "protocol": "nsdeploy-agent-mcp/v1",
-    "network": "savanna_hr",
+    "network": "mbuyu_hr",
     "front_man": "hr_desk",
     "available": false,
     "reason": "This is a static bundle; a public MCP facade requires an application host."
@@ -49,13 +49,13 @@
     "protocol": "nsdeploy-link/v1",
     "exports": [
       {
-        "network": "savanna_hr",
+        "network": "mbuyu_hr",
         "front_man": "hr_desk",
         "aliases": [
-          "savanna_hr",
+          "mbuyu_hr",
           "hr_desk"
         ],
-        "url": "savanna_hr"
+        "url": "mbuyu_hr"
       }
     ],
     "imports": [],

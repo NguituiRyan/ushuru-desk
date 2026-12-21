@@ -133,7 +133,7 @@ function intentOf(request) {
   if (/automated check/.test(r)) return "check";
   if (/\b(file|submit|log ?in|lodge)\b.*\b(for me|on my behalf)\b|\bpassword\b/.test(r)) return "cannot_file";
   if (/\b(final|finalis|finaliz|lock)\w*/.test(r)) return "finalise";
-  if (/\b(import|fetch|get|pull)\b.*\b(p9|employer)\b|\bfrom (my )?employer\b|\bsavanna\b/.test(r)) return "import";
+  if (/\b(import|fetch|get|pull)\b.*\b(p9|employer)\b|\bfrom (my )?employer\b|\bmbuyu\b/.test(r)) return "import";
   if (/\b(sample|demo|try|brian|wanjiru)\b/.test(r)) return "sample";
   if (/\b(net pay|take[- ]home)\b/.test(r) || (/\bpaye\b/.test(r) && /(a|per) month|monthly|salary/.test(r))) return "explain";
   if (/\b(insurance|premium|personal pension|mortgage|medical fund|disabilit)/.test(r) && /\d/.test(r)) return "reliefs";
@@ -318,13 +318,13 @@ function payeStep(tools, request, done) {
   return say(rule ? `**${rule.title} (2026):** ${rule.value.replace(/\.$/, "")}. Basis: ${rule.basis}. Source: ${rule.source}` : "I couldn't find that rule.");
 }
 
-/** The sample employer site's agents. */
-function savannaStep(tools, request, done) {
+/** The fictional employer site's agent (Mbuyu Freight HR), on its own page or as a partner. */
+function employerStep(tools, request, done) {
   if (has(tools, "website_share_p9")) {
     const shared = doneWith(done, "website_share_p9");
     if (!shared) return call("website_share_p9");
-    if (!shared.result?.ok) return say(`Savanna Logistics HR could not share a P9: ${shared.result?.reason || shared.text}`);
-    return say(`Savanna Logistics HR shared the ${shared.result.year} P9 (${shared.result.months} months) as private context. The figures are not in this message.`);
+    if (!shared.result?.ok) return say(`Mbuyu Freight HR could not share a P9: ${shared.result?.reason || shared.text}`);
+    return say(`Mbuyu Freight HR shared the ${shared.result.year} P9 (${shared.result.months} months) as private context. The figures are not in this message.`);
   }
   const r = request.toLowerCase();
   const state = has(tools, "website_get_hr_state") ? doneWith(done, "website_get_hr_state") : { result: {} };
@@ -333,7 +333,7 @@ function savannaStep(tools, request, done) {
   if (/net pay|paye|salary|take home|take-home/.test(r) && has(tools, "kenya_paye")) {
     const answer = doneWith(done, "kenya_paye");
     const [first] = amountsIn(request);
-    const gross = first ? (first.monthly ? Math.round(first.value / 12) : first.value) : hr.employee?.grossMonthly;
+    const gross = first ? (first.monthly ? Math.round(first.value / 12) : first.value) : hr.myPay?.grossMonthly;
     if (!answer) return call("kenya_paye", { request: `What is the PAYE and net pay on a gross salary of KES ${gross} a month in 2026?` });
     if (!answer.text || /^(The user declined|Skipped|Error from)/.test(answer.text)) return say(`I couldn't get that from Ushuru Desk: ${answer.text || "no answer"}.`);
     return say(`Ushuru Desk says: ${answer.text}${DEMO_NOTE}`);
@@ -343,9 +343,9 @@ function savannaStep(tools, request, done) {
     if (!created) return call("website_create_share_code");
     if (created.status === "cancelled") return say("OK, no share code was made.");
     if (!created.result?.ok) return say(created.result?.reason || created.text);
-    return say(`Your one-time P9 share code is on the page, under **P9 for 2026**. Copy it into Ushuru Desk's "Import from your employer" box. It works once and expires in 24 hours.${DEMO_NOTE}`);
+    return say(`Your one-time P9 share code is on the page, under **P9 for 2026**. Copy it into Ushuru Desk's "Import from your employer" box, not into this chat. (In this demo each person's code is fixed; a real portal would make a new one each time.)`);
   }
-  return say(`I'm the Savanna Logistics HR assistant (sample). I can show your payslips and leave, make a one-time P9 share code for your tax return, and ask Ushuru Desk for your PAYE and net pay. Try: **Make a P9 share code** or **What is my net pay?**${HELP_NOTE}`);
+  return say(`I'm the Mbuyu Freight HR assistant. Mbuyu Freight is a fictional demo company. I can show your payslips and leave, make a one-time P9 share code for your tax return, and ask Ushuru Desk for your PAYE and net pay. Try: **Make a P9 share code** or **What is my net pay?**${HELP_NOTE}`);
 }
 
 /**
@@ -361,7 +361,7 @@ export function nextStep(body) {
   if (has(tools, "website_get_itax_map")) return itaxStep(tools, request, done);
   if (has(tools, "website_get_tax_rules") && has(tools, "website_get_desk_state")) return reliefStep(tools, request, done);
   if (has(tools, "website_compute_paye")) return payeStep(tools, request, done);
-  if (has(tools, "website_share_p9") || has(tools, "website_get_hr_state") || has(tools, "website_create_share_code")) return savannaStep(tools, request, done);
+  if (has(tools, "website_share_p9") || has(tools, "website_get_hr_state") || has(tools, "website_create_share_code")) return employerStep(tools, request, done);
   if (done.length) {
     return say(done.map((entry) => entry.text).join("\n").slice(0, 1200) || "Done.");
   }

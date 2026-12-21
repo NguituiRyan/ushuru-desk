@@ -14,9 +14,9 @@ const MAX_EMPLOYERS = 3;
 /** The demo employer sites the desk can import a P9 from, with consent. */
 export const EMPLOYER_SITES = [
   {
-    id: "savanna",
-    name: "Savanna Logistics Ltd (sample employer site)",
-    tool: "savanna_hr",
+    id: "mbuyu",
+    name: "Mbuyu Freight Ltd (fictional employer)",
+    tool: "mbuyu_hr",
   },
 ];
 
@@ -35,7 +35,7 @@ export class DeskState {
     this.reliefs = { insurancePremiums: 0, personalPension: 0, mortgageInterest: 0, postRetirementMedical: 0, disabilityCertificate: false };
     this.result = null;
     this.pack = null;
-    this.employerLink = { site: "savanna", shareCode: "" };
+    this.employerLink = { site: "mbuyu", shareCode: "" };
     this.version = 0;
   }
 

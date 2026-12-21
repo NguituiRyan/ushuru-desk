@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mbuyu Freight HR — staff portal (fictional demo company)</title>
+  <meta name="description" content="The staff portal of Mbuyu Freight, a fictional demo company: payslips, leave, and a one-time P9 share code that lets an employee import their P9 into Ushuru Desk. Every person and figure here is made up.">
+  <link rel="agent-manifest" href="./agent-manifest.json">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./assistant.css">
+  <script type="module" src="./js/app.js"></script>
+  <script type="module" src="./site.js"></script>
+</head>
+<body>
+  <a class="skip" href="#portal">Skip to the portal</a>
+  <div class="fiction" role="note">
+    <div class="wrap"><strong>Fictional demo company.</strong> Mbuyu Freight and everyone on this site are made up, to show how an employer site and a tax site work together. There is no sign-in: pick who you are below.</div>
+  </div>
+  <header class="top">
+    <div class="wrap top-row">
+      <a class="brand" href="./" aria-label="Mbuyu Freight HR home">
+        <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="6" fill="#1b3a5b"/><path d="M7 21h18M9 21v-6h9v6M18 17h4l2 4" stroke="#d9773a" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="22.5" r="1.8" fill="#fff"/><circle cx="21" cy="22.5" r="1.8" fill="#fff"/></svg>
+        <span>Mbuyu Freight HR</span>
+      </a>
+      <nav class="top-nav" aria-label="Sections">
+        <a href="#p9-card">P9</a>
+        <a href="#payslips-card">Payslips</a>
+        <a class="ask-link" href="#assistant">Ask HR</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Staff portal · payroll year 2026</p>
+      <h1>Habari, <span id="me-name">Wanjiru</span>.</h1>
+      <p class="lede" id="me-role">Operations Manager</p>
+      <div class="persona">
+        <label>Signed in as (demo, no password)
+          <select id="persona" aria-describedby="persona-help"></select>
+        </label>
+        <span class="small muted" id="persona-help">Switch between two employees and the HR officer.</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap layout">
+    <main id="portal" class="desk" tabindex="-1">
+      <section class="card" aria-labelledby="pay-heading">
+        <h2 id="pay-heading">This month</h2>
+        <dl class="stats">
+          <div><dt>Gross pay a month</dt><dd id="stat-gross">—</dd></div>
+          <div><dt>December net pay</dt><dd id="stat-net">—</dd></div>
+          <div><dt>Leave left</dt><dd id="stat-leave">—</dd></div>
+        </dl>
+      </section>
+
+      <section class="card" id="p9-card" aria-labelledby="p9-heading">
+        <div class="card-head">
+          <div>
+            <h2 id="p9-heading">P9 for 2026</h2>
+            <p class="muted small">Your tax deduction card: what payroll paid you and deducted in 2026. You need it for your tax return, due 30 April 2027.</p>
+          </div>
+        </div>
+        <table class="sheet" id="p9-table">
+          <caption>P9 totals, January to December 2026 (KES)</caption>
+          <tbody></tbody>
+        </table>
+        <p class="small muted" id="hr-note" hidden>Share codes are personal: each employee makes their own. Switch to an employee in "Signed in as" to try it.</p>
+        <div class="share-row">
+          <button type="button" class="primary" id="make-code">Make a one-time share code</button>
+        </div>
+        <div class="share-box" id="share-box" hidden>
+          <p class="small"><strong>Your P9 share code</strong></p>
+          <p class="share-code" id="share-code"></p>
+          <div class="share-row">
+            <button type="button" class="secondary" id="copy-code">Copy code</button>
+            <a id="ushuru-link" href="https://ushuru-desk.vercel.app/#desk" target="_blank" rel="noopener">Open Ushuru Desk</a>
+          </div>
+          <p class="small muted">Type it into Ushuru Desk's "Import from your employer" box, not into a chat. Ushuru Desk's assistant then asks this site for your P9, with your OK. The code and your figures travel between the two sites as private context: no AI model reads them. In this demo each person's code is fixed; a real portal would make a new random code each time and expire it.</p>
+        </div>
+      </section>
+
+      <section class="card" id="payslips-card" aria-labelledby="payslips-heading">
+        <h2 id="payslips-heading">Payslips 2026</h2>
+        <p class="small muted">Pension includes NSSF. Figures in KES.</p>
+        <div class="table-scroll">
+          <table class="sheet wide-table" id="payslips">
+            <thead><tr><th scope="col">Month</th><th scope="col">Gross</th><th scope="col">Pension</th><th scope="col">Housing levy</th><th scope="col">SHIF</th><th scope="col">PAYE</th><th scope="col">Net</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card" id="hr-view" aria-labelledby="staff-heading" hidden>
+        <h2 id="staff-heading">Staff P9s (HR officer view)</h2>
+        <p class="small muted">Every P9 for 2026 is ready. HR can see whether an employee has made a share code, never the code itself.</p>
+        <div class="table-scroll">
+          <table class="sheet staff wide-table" id="staff">
+            <thead><tr><th scope="col">Name</th><th scope="col">Job</th><th scope="col">Gross a month</th><th scope="col">P9</th><th scope="col">Share code</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <aside class="side" aria-label="Assistant">
+      <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+        <h2 id="assistant-heading">Ask HR</h2>
+        <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <div data-ns-slot="settings"></div>
+        </div>
+        <details class="assistant-note">
+          <summary>What the assistant sends, and to whom</summary>
+          <p>Your messages and this page's pay summary go to the AI provider you choose in AI model settings. Your name and share code never do. For PAYE questions it can ask Ushuru Desk's public PAYE calculator, after you agree, sending only a monthly salary.</p>
+          <p>With no key, a scripted demo model on this site walks through the same agents and tools.</p>
+        </details>
+      </section>
+    </aside>
+  </div>
+
+  <footer class="foot">
+    <div class="wrap foot-row">
+      <p>Mbuyu Freight is a fictional demo company. Its staff, pay and codes are made up. This site exists to show employer-to-tax-site agent cooperation for Ushuru Desk.</p>
+      <p class="credit">Built by <a href="https://rytrix.co.ke" target="_blank" rel="noopener">Rytrix</a></p>
+    </div>
+  </footer>
+</body>
+</html>

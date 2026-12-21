@@ -61,8 +61,8 @@ export class SampleData {
       id: "wanjiru",
       name: "Wanjiru A. (sample)",
       pin: "A000000001Z",
-      story: "One job all year at Savanna Logistics. Pays her own life insurance outside payroll.",
-      employers: [payrollP9("Savanna Logistics Ltd (sample)", "P000000001S", ALL_YEAR, 185000, 9000)],
+      story: "One job all year at Mbuyu Freight. Pays her own life insurance outside payroll.",
+      employers: [payrollP9("Mbuyu Freight Ltd (fictional)", "P000000001S", ALL_YEAR, 185000, 9000)],
     },
     {
       id: "brian",
@@ -70,8 +70,8 @@ export class SampleData {
       pin: "A000000002Z",
       story: "A full-time job plus part-time lecturing. Both employers taxed him as if each job were his only one.",
       employers: [
-        payrollP9("Savanna Logistics Ltd (sample)", "P000000001S", ALL_YEAR, 120000),
-        payrollP9("Mwangaza College (sample)", "P000000002M", ALL_YEAR, 35000),
+        payrollP9("Mbuyu Freight Ltd (fictional)", "P000000001S", ALL_YEAR, 120000),
+        payrollP9("Tausi Ridge College (fictional)", "P000000002T", ALL_YEAR, 35000),
       ],
     },
   ];

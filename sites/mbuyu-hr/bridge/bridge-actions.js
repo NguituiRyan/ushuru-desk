@@ -20,7 +20,7 @@ class BridgeActions {
   static registerActions(actions) {
     actions.register({
       name: "share_p9",
-      description: "Share the 2026 P9 (tax deduction card) of the employee whose one-time share code reached Savanna Logistics HR as private context. It takes no arguments: the code arrives privately, so never ask for it. Returns the employer, the year and the months covered; the P9 figures go back to the tax site as private context that no model reads. Returns ok false when no valid code arrived.",
+      description: "Share the 2026 P9 (tax deduction card) of the employee whose one-time share code reached Mbuyu Freight HR as private context. It takes no arguments: the code arrives privately, so never ask for it. Returns the employer, the year and the months covered; the P9 figures go back to the tax site as private context that no model reads. Returns ok false when no valid code arrived.",
       effect: "read",
       availability: "bridge",
       callerOrigins: BridgeActions.CALLERS,

@@ -9,13 +9,13 @@
 #agent-app {
   --ns-font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --ns-bg: #ffffff;
-  --ns-fg: #17251f;
-  --ns-primary: #0b5d3b;
-  --ns-accent: #08452c;
-  --ns-border: #dcd8cc;
-  --ns-panelbg: #fcfbf8;
-  --ns-msgbg: #f1efe8;
-  --ns-muted: #5b6a62;
+  --ns-fg: #14213a;
+  --ns-primary: #1b3a5b;
+  --ns-accent: #12293f;
+  --ns-border: #d5dbe5;
+  --ns-panelbg: #f8f9fb;
+  --ns-msgbg: #eceff4;
+  --ns-muted: #5a6478;
 }
 
 /* The assistant sits in a narrow column, so the agent panel goes under the chat. */

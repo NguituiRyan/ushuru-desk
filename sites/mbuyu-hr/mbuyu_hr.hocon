@@ -1,5 +1,5 @@
-# Savanna Logistics HR assistant (a sample employer site). Source of truth for
-# savanna_hr.network.json.
+# Mbuyu Freight HR assistant (a fictional demo company). Source of truth for
+# mbuyu_hr.network.json.
 #
 # Build and check from the repository root:
 #   node scripts/build.mjs
@@ -8,7 +8,7 @@
 # share code comes in as private context and the P9 figures go back the same way.
 {
     "metadata": {
-        "description": "The staff portal assistant of Savanna Logistics, a sample employer: payslips, leave, a one-time P9 share code for the employee's tax return, and PAYE answers from Ushuru Desk.",
+        "description": "The staff portal assistant of Mbuyu Freight, a fictional demo employer: payslips, leave, a one-time P9 share code for the employee's tax return, and PAYE answers from Ushuru Desk.",
         "sample_queries": [
             "How much leave do I have left?",
             "Make a P9 share code so I can do my tax return.",
@@ -34,7 +34,7 @@
 
     "commondefs": {
         "replacement_strings": {
-            "site_name": "Savanna Logistics HR",
+            "site_name": "Mbuyu Freight HR",
 
             "grounding_rules": """
 Facts come only from website_* tool results and from this conversation.
@@ -67,7 +67,7 @@ PRESENTATION: Reply in short Markdown, at most 100 words, with amounts as KES 12
         {
             "name": "hr_desk",
             "function": {
-                "description": "Helps Savanna Logistics staff with payslips, leave and sharing their P9 with a tax site, and shares an employee's P9 with the tax site they chose.",
+                "description": "Helps Mbuyu Freight staff with payslips, leave and sharing their P9 with a tax site, and shares an employee's P9 with the tax site they chose.",
                 "parameters": {
                     "type": "object",
                     "properties": {
@@ -80,7 +80,7 @@ PRESENTATION: Reply in short Markdown, at most 100 words, with amounts as KES 12
                 }
             },
             "instructions": """
-You are the assistant on the {site_name} staff portal, a sample employer site. You help staff with their payslips, leave and P9 for 2026.
+You are the assistant on the {site_name} staff portal. Mbuyu Freight is a fictional demo company: say so if asked about the company. You help staff with their payslips, leave and P9 for 2026.
 {grounding_rules}
 How to work:
 - If you have website_share_p9, a tax site the employee uses is asking for their P9: call website_share_p9 once. Report only the employer, the year and the months it returned: the figures travel privately, so never repeat or estimate them.

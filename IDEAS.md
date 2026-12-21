@@ -23,11 +23,11 @@ judging month. The desk never logs in to iTax.
   `compute_return`, `save_worksheet` and `explain_line`. "Download worksheet" is marked
   irreversible, so the page asks before it runs.
 - **Partner sites (agentic web):** these are two labelled, synthetic sites. The first is
-  Savanna Logistics HR, an employer that shares the employee's P9 figures with named
+  Mbuyu Freight HR, an employer that shares the employee's P9 figures with named
   origins only. The second is Jamii Life, an insurer that issues the premium certificate
   for insurance relief. The visitor approves each contact on a consent card. Only one
   named field (the employee number) crosses sites, and the key and the chat never do.
-- **Persona switch:** the judge can act as the employee, or as Savanna Logistics HR.
+- **Persona switch:** the judge can act as the employee, or as Mbuyu Freight HR.
 
 | Criterion | Score | Why |
 |---|---|---|

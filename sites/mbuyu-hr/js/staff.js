@@ -1,4 +1,4 @@
-// Savanna Logistics' staff for the demo. Every person, number and code here is made up,
+// Mbuyu Freight's staff for the demo. Every person, number and code here is made up,
 // and the page says so.
 //
 // P9 share codes: a real HR system would issue a random one-time code from its server and
@@ -7,7 +7,7 @@
 // page and the bridge know.
 
 export class Staff {
-  static EMPLOYER = "Savanna Logistics Ltd (sample)";
+  static EMPLOYER = "Mbuyu Freight Ltd (fictional)";
 
   static PEOPLE = [
     {
@@ -20,7 +20,7 @@ export class Staff {
       grossMonthly: 185000,
       pensionMonthly: 9000,
       leaveDays: 9,
-      shareCode: "SAV-7Q4M-K2WN",
+      shareCode: "MBY-7Q4M-K2WN",
     },
     {
       id: "brian",
@@ -32,7 +32,7 @@ export class Staff {
       grossMonthly: 120000,
       pensionMonthly: 0,
       leaveDays: 14,
-      shareCode: "SAV-3HBR-9XTA",
+      shareCode: "MBY-3HBR-9XTA",
     },
     {
       id: "grace",
@@ -44,7 +44,7 @@ export class Staff {
       grossMonthly: 98000,
       pensionMonthly: 4000,
       leaveDays: 6,
-      shareCode: "SAV-5GRC-M8PL",
+      shareCode: "MBY-5GRC-M8PL",
     },
   ];
 

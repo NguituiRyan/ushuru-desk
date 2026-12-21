@@ -18,7 +18,7 @@ export class HrState {
   }
 
   changed() {
-    this.storage?.setItem("savanna-hr", JSON.stringify({ persona: this.persona, codesShown: this.codesShown }));
+    this.storage?.setItem("mbuyu-hr", JSON.stringify({ persona: this.persona, codesShown: this.codesShown }));
     for (const listener of this.listeners) {
       listener(this);
     }
@@ -26,7 +26,7 @@ export class HrState {
 
   restore() {
     try {
-      const kept = JSON.parse(this.storage?.getItem("savanna-hr") || "null");
+      const kept = JSON.parse(this.storage?.getItem("mbuyu-hr") || "null");
       if (kept && Staff.byId(kept.persona)) {
         this.persona = kept.persona;
         this.codesShown = Array.isArray(kept.codesShown) ? kept.codesShown.filter((id) => Staff.byId(id)) : [];
@@ -131,7 +131,7 @@ export class HrState {
   static p9ForCode(code) {
     const person = Staff.byShareCode(code);
     if (!person) {
-      return { ok: false, reason: "No valid P9 share code reached Savanna Logistics HR. The employee makes one on the HR portal and types it into their tax site's import box." };
+      return { ok: false, reason: "No valid P9 share code reached Mbuyu Freight HR. The employee makes one on the HR portal and types it into their tax site's import box." };
     }
     return { ok: true, p9: Payroll.p9(person, Staff.EMPLOYER) };
   }

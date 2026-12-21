@@ -23,13 +23,13 @@ class DeskPage {
     }
   }
 
-  /** Where the sample employer's HR site lives: next to this site, or on its own host. */
+  /** Where the fictional employer's HR site lives: next to this site, or on its own host. */
   static employerSiteUrl() {
     const here = typeof location === "undefined" ? "" : location.hostname;
     if (here === "localhost" || here === "127.0.0.1") {
       return "http://127.0.0.1:8091/";
     }
-    return "https://savanna-hr.vercel.app/";
+    return "https://mbuyu-hr.vercel.app/";
   }
 
   readState() {

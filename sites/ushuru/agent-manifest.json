@@ -46,12 +46,12 @@
     "note": "With no key, a scripted demo model on this site follows the same network so visitors can see the flow. Add your own key in AI model settings to run it on a real model."
   },
   "allowed_peers": [
-    "https://savanna-hr.vercel.app"
+    "https://mbuyu-hr.vercel.app"
   ],
   "peer_policy": {
     "mode": "closed",
     "deny_origins": [],
-    "note": "Calls only the sample employer site in allowed_peers, after the visitor agrees."
+    "note": "Calls only the fictional demo employer site in allowed_peers, after the visitor agrees."
   },
   "agent_mcp": {
     "protocol": "nsdeploy-agent-mcp/v1",

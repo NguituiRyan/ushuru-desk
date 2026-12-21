@@ -307,7 +307,11 @@ export class DeskView {
     const caution = this.doc.createElement("p");
     caution.className = "small muted";
     caution.textContent = map.caution;
-    box.append(steps, table, caution);
+    // Three columns do not fit a phone: the table scrolls sideways in its own box.
+    const scroller = this.doc.createElement("div");
+    scroller.className = "table-scroll";
+    scroller.append(table);
+    box.append(steps, scroller, caution);
   }
 
   buildRules() {

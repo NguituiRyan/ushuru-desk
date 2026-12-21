@@ -3,7 +3,7 @@
 //
 //   node scripts/dev.mjs
 //   Ushuru Desk            http://127.0.0.1:8090/
-//   Savanna Logistics HR   http://127.0.0.1:8091/
+//   Mbuyu Freight HR   http://127.0.0.1:8091/
 //
 // Stop it with Ctrl+C.
 import http from "node:http";
@@ -14,7 +14,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SITES = [
   { name: "Ushuru Desk", dir: path.join(ROOT, "sites", "ushuru"), port: 8090 },
-  { name: "Savanna Logistics HR", dir: path.join(ROOT, "sites", "savanna-hr"), port: 8091 },
+  { name: "Mbuyu Freight HR", dir: path.join(ROOT, "sites", "mbuyu-hr"), port: 8091 },
 ];
 const TYPES = {
   ".html": "text/html; charset=utf-8",

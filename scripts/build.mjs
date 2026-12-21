@@ -9,7 +9,7 @@
 // checked against a temporary copy of the manifest that puts it first and lists only its
 // actions. The real manifest is built last, so its discovery and bridge files win.
 import { spawnSync } from "node:child_process";
-import { readFileSync, rmSync, writeFileSync, existsSync } from "node:fs";
+import { copyFileSync, readFileSync, rmSync, writeFileSync, existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -51,8 +51,13 @@ const ushuru = path.join(ROOT, "sites", "ushuru");
 buildSecondary(ushuru, "kenya_paye", ["compute_paye", "get_tax_rules"]);
 build(path.join(ushuru, "ushuru_desk.hocon"), path.join(ushuru, "agent-manifest.json"));
 
-const savanna = path.join(ROOT, "sites", "savanna-hr");
-if (existsSync(path.join(savanna, "savanna_hr.hocon"))) {
-  build(path.join(savanna, "savanna_hr.hocon"), path.join(savanna, "agent-manifest.json"));
+const mbuyu = path.join(ROOT, "sites", "mbuyu-hr");
+// Each site is deployed on its own, so the employer site carries a copy of the scripted
+// demo model. Ushuru Desk's copy is the one to edit.
+if (!CHECK) {
+  copyFileSync(path.join(ushuru, "api", "_lib", "scripted-model.js"), path.join(mbuyu, "api", "_lib", "scripted-model.js"));
+}
+if (existsSync(path.join(mbuyu, "mbuyu_hr.hocon"))) {
+  build(path.join(mbuyu, "mbuyu_hr.hocon"), path.join(mbuyu, "agent-manifest.json"));
 }
 console.log(CHECK ? "All networks check out." : "All networks built.");

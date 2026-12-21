@@ -27,6 +27,10 @@ export class HrView {
       select.append(option);
     }
     select.addEventListener("change", () => this.state.switchPersona(select.value));
+    // Locally the tax site runs on the dev server next door.
+    if (location.hostname === "127.0.0.1" || location.hostname === "localhost") {
+      this.$("#ushuru-link").href = "http://127.0.0.1:8090/#desk";
+    }
     this.$("#make-code").addEventListener("click", () => this.state.createShareCode());
     this.$("#copy-code").addEventListener("click", async () => {
       const code = this.$("#share-code").textContent;
