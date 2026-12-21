@@ -1,0 +1,15 @@
+{
+  "name": "ushuru-desk-workspace",
+  "private": true,
+  "type": "module",
+  "description": "Ushuru Desk and Mbuyu Freight HR: two open agentic websites for the Open Agentic Web Challenge.",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "node scripts/build.mjs --check && node --test tests/sites.test.mjs",
+    "test": "node --test tests/sites.test.mjs",
+    "dev": "node scripts/dev.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

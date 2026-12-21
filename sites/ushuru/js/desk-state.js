@@ -385,7 +385,7 @@ export class DeskState {
     for (const field of P9_FIELDS) {
       input[field.key] = figures[field.key];
     }
-    const filled = this.fillP9(input, `imported from ${figures.employer}'s HR site`);
+    const filled = this.fillP9(input, `imported from the employer's HR site: ${figures.employer}`);
     if (!filled.ok) {
       return filled;
     }

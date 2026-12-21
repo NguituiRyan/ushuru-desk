@@ -9,7 +9,8 @@
 // checked against a temporary copy of the manifest that puts it first and lists only its
 // actions. The real manifest is built last, so its discovery and bridge files win.
 import { spawnSync } from "node:child_process";
-import { copyFileSync, readFileSync, rmSync, writeFileSync, existsSync } from "node:fs";
+import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -27,10 +28,14 @@ function build(hocon, manifest, extra = []) {
   }
 }
 
-/** Build a second network of a site against a manifest copy that names it first. */
+/**
+ * Build a second network of a site against a manifest copy that names it first. The
+ * copy is built in a scratch folder, so the discovery files it writes there never touch
+ * the site's own, and only the network file comes back. With --check, the fresh network
+ * file is compared with the site's copy instead.
+ */
 function buildSecondary(siteDir, networkName, actions) {
-  const manifestPath = path.join(siteDir, "agent-manifest.json");
-  const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+  const manifest = JSON.parse(readFileSync(path.join(siteDir, "agent-manifest.json"), "utf8"));
   const entry = manifest.networks.find((network) => network.name === networkName);
   const copy = {
     ...manifest,
@@ -38,12 +43,26 @@ function buildSecondary(siteDir, networkName, actions) {
     agent_mcp: { ...manifest.agent_mcp, network: entry.name, front_man: entry.front_man },
     actions: { ...manifest.actions, agentTools: actions },
   };
-  const temp = path.join(siteDir, `.${networkName}.manifest.json`);
-  writeFileSync(temp, `${JSON.stringify(copy, null, 2)}\n`);
+  const scratch = mkdtempSync(path.join(os.tmpdir(), `${networkName}-`));
+  const hocon = path.join(scratch, `${networkName}.hocon`);
+  const built = path.join(scratch, `${networkName}.network.json`);
+  const target = path.join(siteDir, `${networkName}.network.json`);
+  copyFileSync(path.join(siteDir, `${networkName}.hocon`), hocon);
+  writeFileSync(path.join(scratch, "agent-manifest.json"), `${JSON.stringify(copy, null, 2)}\n`);
   try {
-    build(path.join(siteDir, `${networkName}.hocon`), temp, ["--out", path.join(siteDir, `${networkName}.network.json`)]);
+    const run = spawnSync(process.execPath, [BUILDER, hocon, "--manifest", path.join(scratch, "agent-manifest.json"), "--out", built, "--runtime", path.join(siteDir, "runtime")], { cwd: ROOT, encoding: "utf8" });
+    process.stdout.write(run.stdout);
+    process.stderr.write(run.stderr);
+    if (run.status !== 0) {
+      throw new Error(`Build failed: ${path.relative(ROOT, path.join(siteDir, `${networkName}.hocon`))}`);
+    }
+    if (!CHECK) {
+      copyFileSync(built, target);
+    } else if (readFileSync(built, "utf8") !== readFileSync(target, "utf8")) {
+      throw new Error(`${path.relative(ROOT, target)} is out of date. Run node scripts/build.mjs.`);
+    }
   } finally {
-    rmSync(temp, { force: true });
+    rmSync(scratch, { recursive: true, force: true });
   }
 }
 
