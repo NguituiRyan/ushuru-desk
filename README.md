@@ -4,6 +4,7 @@ An entry for the **Open Agentic Web Challenge** (Cognizant, Devpost, 2026–27).
 
 **Live site:** https://ushuru-desk.vercel.app/
 **Partner site (a fictional demo employer):** https://mbuyu-hr.vercel.app/
+**Source code:** https://github.com/NguituiRyan/ushuru-desk
 
 Every salaried Kenyan must file an income tax return for 2026 on iTax. From this year the deadline is **30 April 2027**, two months earlier than the old 30 June, under the Finance Act 2026. The pre-filled iTax form locks most fields. People with two jobs are often surprised by tax to pay. Insurance, pension and mortgage reliefs that never reached the P9 are forgotten.
 

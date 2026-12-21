@@ -11,7 +11,7 @@ All times are Nairobi (EAT). **Hard deadline: Mon 11 Jan 2027, 19:00.** Our targ
 | 5 | **Upload the video to YouTube** as Public or Unlisted (not Private), under 2 minutes, and put the link in `SUBMISSION.md`. | Mon 4 Jan | Your YouTube account. |
 | 6 | *Optional:* paste a **low-limit model key** (Otari, OpenAI or OpenRouter) so we can test with a real model and run the check's real-model step (`CONFORMANCE_OTARI_API_KEY`). It goes in `.env` only. Any spend needs your OK. | Sun 3 Jan | Your account and money. |
 | 7 | *Optional:* add the CNAME **`ushuru` → `cname.vercel-dns.com`** at HostAfrica, so we can serve `ushuru.rytrix.co.ke`. If we switch the submitted URL, the partner link and the bridge's allowed origins get updated first (already prepared for this address). | Sun 3 Jan | DNS is at your registrar. |
-| 8 | *Optional:* say yes to **pushing the repo to GitHub** (public), and pick a licence for your code. Not required by the rules, but judges like a repo link. | Mon 4 Jan | Publishing needs your yes. |
+| 8 | ~~Push the repo to GitHub~~ **Done 21 Dec:** public at https://github.com/NguituiRyan/ushuru-desk. Every commit carries only the noreply address, checked. *Optional:* pick a licence for your code. With no licence file, others may read it but not reuse it; the vendored runtime keeps its Apache-2.0 licence. | done | — |
 | 9 | **Fill in the Devpost form** from `SUBMISSION.md`: URL, description, video, screenshots and keywords. Then **submit**. | **Thu 7 Jan** (no later than Mon 11 Jan, 19:00) | Submitting needs your yes. |
 | 10 | *Optional:* open a PR adding the site to the community list `docs/agentic_websites.md` in the challenge repo. | Fri 8 Jan | Posts publicly under your GitHub. |
 | 11 | **Keep both sites live**, unchanged in substance, until at least **Tue 19 Jan, 04:00** (end of judging). Don't delete the Vercel projects `ushuru-desk` and `mbuyu-hr`. | 19 Jan | Your Vercel account. |
@@ -22,6 +22,7 @@ All times are Nairobi (EAT). **Hard deadline: Mon 11 Jan 2027, 19:00.** Our targ
 - Rules verified, and Kenya is eligible (see `FACTS.md`).
 - Entrant: Ryan alone, as an individual (rules §3 allow solo entries).
 - Video voice: the local Kokoro voice, as made. No re-recording.
+- Public repo: https://github.com/NguituiRyan/ushuru-desk (21 Dec). No secrets, and no personal email, in any file or commit.
 - Both sites are deployed on Vercel's free plan, and both **pass** the official Stage 1 check (`evidence/`).
 - The P9 import between the live sites is tested end to end.
 - The employer is plainly fictional: Mbuyu Freight is labelled on every page and is not a name a real Kenyan firm trades under (checked 21 Dec).

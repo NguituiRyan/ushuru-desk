@@ -20,6 +20,12 @@ https://ushuru-desk.vercel.app/
 
 Partner site, a fictional demo employer: https://mbuyu-hr.vercel.app/
 
+## Code repository ("Try it out" links)
+
+- https://github.com/NguituiRyan/ushuru-desk (public)
+- https://ushuru-desk.vercel.app/
+- https://mbuyu-hr.vercel.app/
+
 ## Demo video (YouTube, under 2 minutes)
 
 `<YouTube link: Ryan uploads video/out/ushuru-desk-demo.mp4 as Public or Unlisted>`
