@@ -443,8 +443,14 @@ async function main() {
     }
   } finally {
     chrome.kill();
-    await sleep(500);
-    rmSync(profile, { recursive: true, force: true });
+    // Chrome can hold its profile for a moment after it exits; a leftover temp folder is harmless.
+    for (let attempt = 0; attempt < 6; attempt++) {
+      await sleep(500);
+      try {
+        rmSync(profile, { recursive: true, force: true });
+        break;
+      } catch {}
+    }
   }
   const cost = (usage.input * PRICE.input + usage.output * PRICE.output) / 1e6;
   const summary = {
