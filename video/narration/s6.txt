@@ -1,0 +1,1 @@
+Then the desk maps every figure to the iTax form. Before anything irreversible, like locking the return pack, the page asks first. It never logs in to iTax, and never asks for a password.
