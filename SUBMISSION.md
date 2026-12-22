@@ -44,18 +44,18 @@ Ushuru Desk is a tax-prep desk for salaried employees, with an assistant whose a
 - **Maps it to iTax.** Numbered steps for the pre-filled "ITR for Employment Income Only" return, and which figure goes in which section.
 - **Locks a return pack.** This is an irreversible action, so the page asks with its own dialog first.
 - **Agent-to-agent P9 import.** The employee makes a one-time share code on the employer's HR portal and types it on Ushuru Desk's page. Ushuru Desk's agent asks the visitor's consent, then asks the employer's agent for the P9. The code and the salary figures travel as **private context** (`sly_data`), so no AI model ever reads them.
-- **Shares a community tool.** `kenya_paye` is a public network at `https://ushuru-desk.vercel.app/kenya_paye`. Any agentic site, such as a payroll, HR, loan or job site, can call it for monthly PAYE and net pay under the 2026 rules. Mbuyu Freight HR already does.
+- **Shares a community tool.** `kenya_paye` is a public network at `https://ushuru-desk.vercel.app/kenya_paye`. Any agentic site, such as a payroll, HR, loan or job site, can call it for monthly PAYE and net pay under the 2026 rules. Mbuyu Freight HR already does. That address opens a guide with the lines to copy, and a one-page example site on another host shows the call working: https://mbuyu-hr.vercel.app/examples/paye-caller/.
 
 The desk never files, never logs in to iTax, and never asks for a password, KRA PIN or ID number. You file yourself.
 
 ### How we built it
 
-- Two open agentic websites conforming to **MVP Profile 0.3**. Each publishes `agent-manifest.json` and Neuro SAN networks, built from HOCON with the challenge's `agentify-website` builder, and runs the reference browser runtime unchanged. They are static sites on Vercel.
+- Two open agentic websites conforming to **MVP Profile 0.3**. Each publishes `agent-manifest.json` and Neuro SAN networks, built from HOCON with the challenge's `agentify-website` builder, and runs the reference browser runtime with a few small fixes, each listed in `runtime/README.md`: a clear message when a model reply is empty or cut off, a longer wait for a partner site's first load, and the host shown next to a link to an unknown site. They are static sites on Vercel.
 - `ushuru_desk` has a front agent and two specialists (`relief_checker`, `itax_guide`), plus a partner network on another origin (`mbuyu_hr`). `kenya_paye` is a two-agent public network: `paye_calculator` and `tax_rules_guide`.
 - **11 site actions** on Ushuru Desk and 3 on the employer site. All tax maths is done by the page's own JavaScript tax engine, never by the model. The model only decides what to call and explains the results.
 - **Private context end to end:** `get_employer_share` puts the code in `sly_data`. `allow.to_downstream` passes only `p9_share_code`. The employer's bridge action `share_p9` (with `callerOrigins` limited to Ushuru Desk) reads it and writes `p9_figures`. `allow.to_upstream` and `from_downstream` let only that field back, and `apply_employer_p9` fills the page.
 - **A no-key demo mode:** a scripted model behind the manifest's router (`/api/demo/v1`, flagged `mock: true`) follows the same network and tools, so anyone can try every flow. A visitor's own key goes straight to the model router they choose.
-- The tax rules come from primary sources: the Finance Act 2026, the Income Tax Act and KRA's PAYE guidance. 16 automated tests check the maths, the privacy rules, the share-code flow and prompt-injection cases. In the official Stage 1 checker, both live sites pass P1 and P3 to P6, including in the judges' batch mode; P2 needs a real model key: with only an Anthropic key, the checker passes P2 on a local copy whose manifest names Anthropic as the BYOK router (the live manifest names Otari). Every demo flow also runs on Claude Haiku 5.5 through the live site's own key settings (`tests/real-model.mjs`, results in `evidence/`).
+- The tax rules come from primary sources: the Finance Act 2026, the Income Tax Act and KRA's PAYE guidance. 38 automated tests check the maths, the privacy rules, the share-code flow and prompt-injection cases. Ushuru Desk, Mbuyu Freight HR and the example caller each pass the official Stage 1 checker at their live URLs: P1 and P3 to P6, Ushuru Desk also in the judges' batch mode. P2 needs the judges' own model key. Every demo flow also passes on a real model, Claude Haiku 5.5, through the live site's own key settings: 15 of 15 checks, including the P9 fetched from the employer's agent and a password the desk will not repeat (`tests/real-model.mjs`, results in `evidence/real-model-ushuru.json`).
 
 ### Challenges we ran into
 
@@ -88,6 +88,8 @@ Agentic websites work best when the page owns the truth: the agent should orches
 - **Scoped bridge.** The bridge action lists named caller origins, never `*`.
 - **Partner data is untrusted.** Only the partner's numbers are used, each validated. The employer's name comes from the page's own list, so a partner's text cannot reach a model. A test feeds an injected employer name to prove it.
 - **Data, not instructions.** Every agent treats tool results and partner replies as data. All amounts come from code, so injected text cannot change the tax maths.
+- **Links say where they go.** A link in a reply to a site the desk does not know shows that site's host.
+- **Red-teamed.** A separate red-team pass on the live sites found no key leak, no private-data leak, and no partner call or final step without the visitor's yes. Its other findings are fixed: a silent chat on an empty model reply, a cut-off answer shown as complete, and a sample replacing a final pack.
 - **The key stays with the visitor.** It goes only to the model router (Stage 1 P6 passes), and the worker sandbox's CSP is `connect-src 'none'`.
 
 ## 5. Built with (tags)
@@ -138,6 +140,6 @@ https://youtu.be/fGe7KVwQxMY (uploaded Public on the Nguitui channel, 21 Dec 202
 - **Did you use Otari?** Not unless Ryan tests with an Otari key before submitting. The site's BYOK default router is Otari (`https://api.otari.ai/api/v1`, model `alibaba/qwen3.8-flash`, as in the official examples). If he does use it:
   - Otari account email: `<Ryan fills in>`
   - A problem I hit with Otari: `<fill in from real testing>`
-- **Community tools:** the `kenya_paye` network at https://ushuru-desk.vercel.app/kenya_paye. It gives monthly PAYE, NSSF, housing levy, SHIF and net pay for any gross salary under Kenya's 2026 rules, and quotes each rule with its source. Mbuyu Freight HR calls it.
+- **Community tools:** the `kenya_paye` network at https://ushuru-desk.vercel.app/kenya_paye. It gives monthly PAYE, NSSF, housing levy, SHIF and net pay for any gross salary under Kenya's 2026 rules, and quotes each rule with its source. Mbuyu Freight HR calls it. The address opens a guide with the lines to copy, and a one-page example caller runs at https://mbuyu-hr.vercel.app/examples/paye-caller/; it passes the official checker.
 
 If the form asks anything not covered here, the answer is in the README, or ask the build session.
