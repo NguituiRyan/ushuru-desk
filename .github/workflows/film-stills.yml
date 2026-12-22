@@ -1,0 +1,50 @@
+# Draws a few low-size stills of this repo's own demo film, to check poses and type before a real render.
+# Start it by pushing a change to film/stills.json on the `film` branch, e.g.
+#   {"at": "0.5,4,8,12", "note": "round 1"}
+name: film-stills
+on:
+  push:
+    branches: [film]
+    paths: [film/stills.json]
+permissions:
+  contents: read
+concurrency:
+  group: film-render                        # shares the queue with film renders in this repo
+  cancel-in-progress: false
+jobs:
+  stills:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      HYPERFRAMES_NO_TELEMETRY: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.npm
+            ~/.cache/hyperframes
+            ~/.cache/puppeteer
+          key: hf-0.10.60-v1
+      - name: Tools
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg jq >/dev/null
+          npx --yes hyperframes@0.10.60 browser ensure
+      - name: Stills
+        run: |
+          S=$(date +%s)
+          AT=$(jq -r .at film/stills.json)
+          npx --yes hyperframes@0.10.60 snapshot film/hf --at "$AT" --no-end --no-browser-gpu --timeout 170000 -o shots
+          mkdir -p out
+          for f in shots/*.png; do ffmpeg -v error -y -i "$f" -vf scale=960:-2 -q:v 4 "out/$(basename "${f%.png}").jpg"; done
+          for f in shots/*.jpg; do [ -e "$f" ] && cp "$f" out/; done
+          ls -la out | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "stills: $(( $(date +%s) - S )) s" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stills
+          path: out/*
+          compression-level: 0
+          retention-days: 7
