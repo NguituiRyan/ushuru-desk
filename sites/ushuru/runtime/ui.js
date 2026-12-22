@@ -974,13 +974,14 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
     peerLabels.set(info.peerOrigin, info.peerLabel);
     statusEl.classList.remove("busy");
     statusText.textContent = `Waiting for your OK to contact ${info.peerLabel}…`;
-    const tokens = info.est?.totalTokens ? `~${Number(info.est.totalTokens).toLocaleString()} tokens` : "";
+    const tokens = info.est?.limit ? `may use up to ${Number(info.est.limit).toLocaleString("en")} of your AI tokens`
+      : info.est?.totalTokens ? `est. ~${Number(info.est.totalTokens).toLocaleString("en")} tokens` : "";
     const cost = info.est?.costText ? ` (~${info.est.costText})` : "";
     const el = document.createElement("div");
     el.className = "ns-msg bot ns-consent";
     el.innerHTML = trustedHtml(
       `<div class="ns-consent-title">🔗 Contact <b>${escapeHtml(info.peerLabel)}</b> on your behalf?</div>` +
-      `<div class="ns-consent-sub">${escapeHtml(info.peerOrigin)}${tokens ? " · est. " + escapeHtml(tokens) + escapeHtml(cost) : ""}</div>` +
+      `<div class="ns-consent-sub">${escapeHtml(info.peerOrigin)}${tokens ? " · " + escapeHtml(tokens) + escapeHtml(cost) : ""}</div>` +
       (info.requestText ? `<div class="ns-consent-req">“${escapeHtml(info.requestText.slice(0, 140))}${info.requestText.length > 140 ? "…" : ""}”</div>` : "") +
       `<div class="ns-consent-actions">` +
         `<button data-d="allow">Allow</button>` +

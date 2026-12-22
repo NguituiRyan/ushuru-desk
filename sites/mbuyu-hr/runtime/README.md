@@ -251,3 +251,22 @@ nsdeploy plans to move to a runtime built on the neuro-san TS package (nsdeploy 
 That runtime has no `website_*` tools yet. Before a site switches to it, move the edits
 above to it and check that it offers those tools and runs a partner network on the
 caller's model and step limit.
+
+Edits for all four sites (22 December 2026), from traces of real model runs:
+
+- Reading which tools a partner shares never asks the visitor to open a window
+  (`action-transport.js`). It used to fall back to "open the partner's window", with no
+  time limit, so on a slow computer a chat could wait for good after Allow. Now the hidden
+  frame gets 25 s, then the call fails and the agent says so. The frame that listed the
+  tools is kept for the partner's read-only tools, one call at a time, and closes after
+  20 s idle. A changing action still opens the partner's own window for the visitor to
+  approve, as before.
+- The consent card states a limit, "may use up to 15,000 of your AI tokens", instead of an
+  estimate from the request's length, which was 45 to 65 times too low. `allowance.js`
+  (new) keeps the partner's agents inside it: `runner.js` gives each partner call an
+  allowance, checks the room before each of the partner's model calls, caps each reply
+  (`max_completion_tokens`) and counts the tokens the provider reports. A partner's own
+  partner spends from the same allowance. At the limit the partner is stopped and the
+  visitor's agent is told why. `llm.js` asks for token counts
+  (`stream_options.include_usage`), and `engine.js` passes the allowance to the partner's
+  session and notes `allowance_reached` in the trace.

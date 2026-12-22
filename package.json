@@ -5,8 +5,8 @@
   "description": "Ushuru Desk and Mbuyu Freight HR: two open agentic websites for the Open Agentic Web Challenge.",
   "scripts": {
     "build": "node scripts/build.mjs",
-    "check": "node scripts/build.mjs --check && node --test tests/sites.test.mjs",
-    "test": "node --test tests/sites.test.mjs",
+    "check": "node scripts/build.mjs --check && node --test tests/sites.test.mjs tests/allowance.test.mjs tests/bridge.test.mjs",
+    "test": "node --test tests/sites.test.mjs tests/allowance.test.mjs tests/bridge.test.mjs",
     "dev": "node scripts/dev.mjs"
   },
   "engines": {

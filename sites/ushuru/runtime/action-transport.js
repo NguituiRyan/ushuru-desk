@@ -143,6 +143,45 @@ export class ActionBridgeClient {
   }
 }
 
+// One hidden frame for each partner, kept open for its read-only tools. Each tool call used
+// to open a page of its own on the partner's site and wait for it to load the runtime and
+// the partner's code, which was nearly all of a tool call's time. The partner's bridge runs
+// one call at a time, so calls queue. The frame closes when idle.
+class SharedFrame {
+  static IDLE_MS = 20000;
+
+  constructor(url, brand, client) {
+    Object.assign(this, { url, brand, client, tail: Promise.resolve(), idle: null });
+    this.rest();
+  }
+
+  /** Run one call in the frame, after those before it. */
+  run(call, signal) {
+    const turn = this.tail.then(async () => {
+      if (signal?.aborted) throw new Error("Action was cancelled.");
+      clearTimeout(this.idle);
+      const abort = () => this.close();
+      signal?.addEventListener("abort", abort, { once: true });
+      try {
+        if (!this.client?.port) {
+          this.client = new ActionBridgeClient(this.url, this.brand);
+          await this.client.connect(false, signal);
+        }
+        return await call(this.client);
+      } catch (error) {
+        this.close(); // after a failure, the next call starts with a fresh frame
+        throw error;
+      } finally { signal?.removeEventListener("abort", abort); this.rest(); }
+    });
+    this.tail = turn.catch(() => {});
+    return turn;
+  }
+
+  rest() { clearTimeout(this.idle); this.idle = setTimeout(() => this.close(), SharedFrame.IDLE_MS); }
+
+  close() { clearTimeout(this.idle); this.client?.dispose(); this.client = null; }
+}
+
 export async function registerRemoteActions(registry, scope, manifest) {
   if (!manifest.actions) return;
   if (manifest.actions.version !== 1) throw new Error("Unsupported action protocol.");
@@ -159,13 +198,21 @@ export async function registerRemoteActions(registry, scope, manifest) {
 async function discoverRemoteActions(registry, scope, url, brand) {
   const client = new ActionBridgeClient(url, brand);
   const registered = [];
+  let shared = null;
   try {
-    try { await client.connect(); }
-    catch { await client.connect(true); } // explicit user-opened fallback for framing restrictions
+    // Reading which tools a partner shares never needs the visitor. This used to fall back to
+    // asking them to open the partner's window, with no time limit, so on a slow computer the
+    // chat waited for a click that made no sense. Now it fails, and the agent says so.
+    await client.connect();
     const catalog = await client.request("catalog");
     if (!Array.isArray(catalog) || catalog.length > 100) throw new Error("Invalid remote action catalog.");
     if (!catalog.length) registry.discoveryIssues.push({ ...scope, page: "Remote action bridge", reason: "No actions exposed to this caller. Check the remote site's action sources and callerOrigins; host-page forms are local only." });
     for (const definition of catalog) registered.push(registry.register(scope, definition, async (args, { requestId, signal, slyData }) => {
+      // slyData holds only the keys the action reads, picked by the registry.
+      const execute = (executor) => executor.request("execute", { name: definition.name, args, requestId, slyData: slyData || {} });
+      if (shared && definition.effect === "read" && definition.availability !== "top-level") {
+        return shared.run(execute, signal);
+      }
       // Mutations are approved on the owning origin in a top-level window. The
       // receiving bridge enforces this independently of the caller's catalog.
       const executor = new ActionBridgeClient(url, brand);
@@ -175,14 +222,17 @@ async function discoverRemoteActions(registry, scope, url, brand) {
         if (signal?.aborted) throw new Error("Action was cancelled.");
         await executor.connect(definition.effect !== "read" || definition.availability === "top-level", signal);
         if (signal?.aborted) throw new Error("Action was cancelled.");
-        // slyData holds only the keys the action reads, picked by the registry.
-        return await executor.request("execute", { name: definition.name, args, requestId, slyData: slyData || {} });
+        return await execute(executor);
       } finally { signal?.removeEventListener("abort", abort); executor.dispose(); }
     }));
   } catch (error) {
     for (const ref of registered) registry.entries.delete(ref);
     throw error;
-  } finally { client.dispose(); }
+  } finally {
+    // Keep the frame that worked, for the partner's read-only tools.
+    if (registered.length && client.port && client.frame) shared = new SharedFrame(url, brand, client);
+    else client.dispose();
+  }
 }
 
 export async function serveActionBridge() {

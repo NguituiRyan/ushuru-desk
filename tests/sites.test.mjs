@@ -325,7 +325,7 @@ test("the chat shows the no-answer message for an empty turn, and both sites run
   assert.match(ui, /if \(!clean && !surface && !\(Array\.isArray\(result\.privateData\) && result\.privateData\.length\)\) \{\s*addBubble\(msgs, "bot", "⚠️ " \+ MODEL_REPLY_ERRORS\.noAnswer\);/);
   assert.match(ui, /aria-label="Message the assistant"/);
   assert.match(ui, /info\.requestText\.length > 140 \? "…" : ""/);
-  for (const file of ["llm.js", "ui.js", "cruse-render.js", "action-transport.js", "README.md"]) {
+  for (const file of ["llm.js", "ui.js", "cruse-render.js", "action-transport.js", "allowance.js", "runner.js", "engine.js", "README.md"]) {
     assert.equal(read(`mbuyu-hr/runtime/${file}`), read(`ushuru/runtime/${file}`), file);
   }
 });
@@ -461,9 +461,26 @@ test("the demo model, as the example caller, asks kenya_paye with amounts only a
   assert.match(nextStep(declined).say, /did not answer: The user declined/);
 });
 
-test("a partner's hidden bridge frame gets 25 s before the runtime asks to open its window", () => {
+test("reading a partner's tool list waits 25 s for its hidden frame, then fails; it never asks the visitor to open a window", () => {
   assert.equal(HIDDEN_FRAME_TIMEOUT_MS, 25000);
-  assert.match(read("ushuru/runtime/action-transport.js"), /popup \? 120000 : HIDDEN_FRAME_TIMEOUT_MS\)/);
+  const transport = read("ushuru/runtime/action-transport.js");
+  assert.match(transport, /popup \? 120000 : HIDDEN_FRAME_TIMEOUT_MS\)/);
+  const discover = transport.slice(transport.indexOf("async function discoverRemoteActions"), transport.indexOf("export async function serveActionBridge"));
+  assert.doesNotMatch(discover, /client\.connect\(true\)/, "the tool list must not fall back to a window");
+  assert.match(discover, /\n    await client\.connect\(\);\r?\n/);
+  // A changing action still opens the partner's own window, where the visitor approves it.
+  assert.match(discover, /executor\.connect\(definition\.effect !== "read" \|\| definition\.availability === "top-level", signal\)/);
+  // Read-only tools reuse the frame that listed them.
+  assert.match(discover, /shared = new SharedFrame\(url, brand, client\)/);
+});
+
+test("the consent card states the token limit the runtime enforces, not a guess", () => {
+  const runner = read("ushuru/runtime/runner.js");
+  assert.match(runner, /allowance = new Allowance\(undefined, ctx\.allowance\);\r?\n\s*const est = \{ limit: allowance\.limit,/);
+  assert.doesNotMatch(runner, /totalTokens: Math\.round\(\(requestText\.length \+ 300\) \/ 4\) \* 2/);
+  assert.match(runner, /maxReply: ctx\.allowance\?\.room\(messages, toolSchemas\)/);
+  assert.match(read("ushuru/runtime/ui.js"), /may use up to \$\{Number\(info\.est\.limit\)\.toLocaleString\("en"\)\} of your AI tokens/);
+  assert.match(read("ushuru/runtime/llm.js"), /stream_options: \{ include_usage: true \}/);
 });
 
 test("payroll rounding under KES 50 is named on the page and in the action result, never called nil silently", () => {

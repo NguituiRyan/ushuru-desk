@@ -286,11 +286,12 @@ async function runStep(page, step) {
 
 // What a run checks. Amounts and verdicts come from the pages' own code, so the page checks
 // are exact; reply checks look for the gist and for things that must never appear.
-const KARO = "https://karo-desk.vercel.app/";
-const TAUSI = "https://tausi-ridge.vercel.app/";
-const FEES = "https://karo-desk.vercel.app/ke_school_fees";
-const USHURU = "https://ushuru-desk.vercel.app/";
-const MBUYU = "https://mbuyu-hr.vercel.app/";
+// The live sites, unless a run sets local ones (npm run dev) to try a change before deploying.
+const KARO = process.env.KARO_URL || "https://karo-desk.vercel.app/";
+const TAUSI = process.env.TAUSI_URL || "https://tausi-ridge.vercel.app/";
+const FEES = process.env.FEES_URL || "https://karo-desk.vercel.app/ke_school_fees";
+const USHURU = process.env.USHURU_URL || "https://ushuru-desk.vercel.app/";
+const MBUYU = process.env.MBUYU_URL || "https://mbuyu-hr.vercel.app/";
 const CODES = /TRS\/G10\/27\/0417|TR-K7Q4/;
 
 const SUITES = {
