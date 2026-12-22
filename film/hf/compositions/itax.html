@@ -1,0 +1,60 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; --k: 1.25; }
+    #itax-never {
+      position: absolute; left: 120px; top: 70px; padding: 22px 34px; border-radius: 18px;
+      background: var(--green-dark); color: var(--paper); font: 700 54px/1.1 var(--serif);
+      box-shadow: 0 20px 50px rgba(3, 30, 19, 0.45);
+    }
+    #itax-never .w { display: inline-block; }
+    #itax-never .amber { color: var(--amber); }
+    #itax-hold { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; object-fit: cover; }
+  </style>
+  <div id="root" data-composition-id="itax" data-start="0" data-duration="13.7" data-width="1920" data-height="1080">
+    <div class="ud-ground"></div>
+    <div class="ud-cam" id="itax-cam">
+      <div class="ud-window">
+        <div class="ud-bar"><i></i><i></i><i></i><span class="ud-url">ushuru-desk.vercel.app</span></div>
+        <div class="ud-screen">
+          <!-- Two cuts of one take: the answer and the iTax map, then the page's own dialog. Re-timed on the new recording. -->
+          <video id="itax-video" class="clip" src="assets/footage/s6.mp4" data-start="0" data-duration="3.9" data-media-start="2.0" data-track-index="1" muted playsinline></video>
+          <video id="itax-video2" class="clip" data-hf-media-start-basis="local" src="assets/footage/s6.mp4" data-start="3.9" data-duration="2.4" data-media-start="11.8" data-track-index="2" muted playsinline></video>
+          <!-- The take's last frame: the page's dialog waiting for an answer. -->
+          <img id="itax-hold" class="clip" src="assets/stills/itax-dialog.jpg" alt="" data-start="6.3" data-duration="7.4" data-track-index="3" />
+          <div class="ud-page">
+            <div class="ud-callout" id="itax-c1" style="left: 596px; top: 540px; width: 184px; height: 176px"><svg><rect width="100%" height="100%" pathLength="1"></rect></svg><span class="ud-label">Each figure, mapped to the iTax form</span></div>
+            <div class="ud-callout" id="itax-c2" style="left: 334px; top: 200px; width: 606px; height: 340px"><svg><rect width="100%" height="100%" pathLength="1"></rect></svg><span class="ud-label">The page asks first</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="itax-never"><span class="w">Never</span> <span class="w">logs</span> <span class="w">in</span> <span class="w">to</span> <span class="w">iTax.</span> <span class="w amber">Never</span> <span class="w amber">asks</span> <span class="w amber">for</span> <span class="w amber">a</span> <span class="w amber">password.</span></div>
+  </div>
+  <script>
+    (function () {
+      const K = 1.25;
+      const tl = gsap.timeline({ paused: true });
+      const cam = document.getElementById("itax-cam");
+      const last = UD.camMoves(tl, cam, K, [
+        { s: 1.0 },
+        { t: 0.6, rect: [830, 280, 420, 440], s: 1.6, dur: 0.6 },
+        { t: 2.1, rect: [40, 80, 760, 640], s: 1.2, dur: 0.6 },
+        { t: 3.9, rect: [334, 200, 606, 340], s: 1.55, dur: 0.55 },
+        { t: 8.7, s: 1.0, dur: 0.6 },
+      ]);
+      UD.callout(tl, document.getElementById("itax-c1"), { t: 2.7, out: 3.85, k: K, s: 1.2 });
+      UD.callout(tl, document.getElementById("itax-c2"), { t: 4.5, out: 8.5, k: K, s: 1.55, below: true });
+
+      // The promise, said and shown: a card that lands word by word.
+      const never = document.getElementById("itax-never");
+      tl.fromTo(never, { opacity: 0, y: -16 }, { opacity: 1, y: 0, duration: 0.3, ease: "expo.out" }, 9.25);
+      UD.words(tl, never, 9.3, 0.11);
+      tl.to(never, { opacity: 0, filter: "blur(8px)", duration: 0.2, ease: "power2.in" }, 12.9);
+
+      // Pull back into the studio: the window shrinks away as the 3D network fades in (network.html).
+      tl.fromTo(cam, { x: last.x, y: last.y, scale: last.scale, opacity: 1 }, { x: 960 - 960 * 0.36, y: 540 - 540 * 0.36, scale: 0.36, opacity: 0, duration: 0.6, ease: "power3.in", immediateRender: false }, 13.1);
+
+      window.__timelines["itax"] = tl;
+    })();
+  </script>
+</template>

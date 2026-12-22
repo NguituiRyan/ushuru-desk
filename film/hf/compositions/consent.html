@@ -1,0 +1,33 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; --k: 1.25; }
+  </style>
+  <div id="root" data-composition-id="consent" data-start="0" data-duration="3.8" data-width="1920" data-height="1080">
+    <div class="ud-ground"></div>
+    <div class="ud-cam" id="consent-cam">
+      <div class="ud-window">
+        <div class="ud-bar"><i></i><i></i><i></i><span class="ud-url">ushuru-desk.vercel.app</span></div>
+        <div class="ud-screen">
+          <video id="consent-video" class="clip" src="assets/footage/s5.mp4" data-start="0" data-duration="3.8" data-media-start="2.6" data-track-index="1" muted playsinline></video>
+          <div class="ud-page">
+            <div class="ud-callout" id="consent-c1" style="left: 852px; top: 452px; width: 300px; height: 170px"><svg><rect width="100%" height="100%" pathLength="1"></rect></svg><span class="ud-label">Asks before contacting the employer</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const K = 1.25;
+      const tl = gsap.timeline({ paused: true });
+      // The consent card, then a push onto Allow: the next world opens from that click (flight.html).
+      UD.camMoves(tl, document.getElementById("consent-cam"), K, [
+        { rect: [830, 220, 420, 500], s: 1.6 },
+        { t: 1.6, rect: [852, 452, 300, 170], s: 2.2, dur: 0.55 },
+        { t: 3.25, rect: [862, 586, 56, 22], s: 3.0, anchor: [960, 620], dur: 0.35, ease: "power3.in" },
+      ]);
+      UD.callout(tl, document.getElementById("consent-c1"), { t: 2.0, out: 3.2, k: K, s: 2.2 });
+      window.__timelines["consent"] = tl;
+    })();
+  </script>
+</template>

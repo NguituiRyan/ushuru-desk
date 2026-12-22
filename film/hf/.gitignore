@@ -1,0 +1,6 @@
+assets/fonts/
+assets/footage/
+renders/
+.hyperframes/
+snapshots/
+*.mp4

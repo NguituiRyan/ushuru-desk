@@ -1,0 +1,54 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; --k: 1.25; }
+    #wanjiru-wash, #wanjiru-slate { opacity: 0; }
+  </style>
+  <div id="root" data-composition-id="wanjiru" data-start="0" data-duration="11.9" data-width="1920" data-height="1080">
+    <div class="ud-ground"></div>
+    <div class="ud-ground wash" id="wanjiru-wash"></div>
+    <div class="ud-ground slate" id="wanjiru-slate"></div>
+    <div class="ud-cam" id="wanjiru-cam">
+      <div class="ud-window">
+        <div class="ud-bar"><i></i><i></i><i></i><span class="ud-url">ushuru-desk.vercel.app</span></div>
+        <div class="ud-screen">
+          <video id="wanjiru-video" class="clip" src="assets/footage/s3.mp4" data-start="0" data-duration="11.9" data-media-start="0" data-track-index="1" muted playsinline></video>
+          <div class="ud-page">
+            <div class="ud-callout" id="wanjiru-c1" style="left: 244px; top: 190px; width: 140px; height: 32px"><svg><rect width="100%" height="100%" pathLength="1"></rect></svg><span class="ud-label">One job</span></div>
+            <div class="ud-callout" id="wanjiru-c2" style="left: 856px; top: 596px; width: 330px; height: 20px"><svg><rect width="100%" height="100%" pathLength="1"></rect></svg><span class="ud-label">Reliefs updated</span></div>
+            <div class="ud-callout" id="wanjiru-c3" style="left: 63px; top: 90px; width: 712px; height: 90px"><svg><rect width="100%" height="100%" pathLength="1"></rect></svg><span class="ud-label">Now a refund</span></div>
+            <div class="ud-callout" id="wanjiru-c4" style="left: 63px; top: 508px; width: 712px; height: 30px"><svg><rect width="100%" height="100%" pathLength="1"></rect></svg><span class="ud-label">15% insurance relief</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const K = 1.25;
+      const tl = gsap.timeline({ paused: true });
+      const cam = document.getElementById("wanjiru-cam");
+
+      // Lands from the whip, blurred, and sharpens.
+      const last = UD.camMoves(tl, cam, K, [
+        { s: 1.0 },
+        { t: 1.9, rect: [830, 300, 420, 420], s: 1.7, dur: 0.6 },
+        { t: 7.9, rect: [850, 330, 320, 130], s: 1.7, dur: 0.5 },
+        { t: 9.6, rect: [50, 80, 740, 470], s: 1.3, dur: 0.6 },
+      ]);
+      tl.fromTo(cam, { x: 760, filter: "blur(12px)" }, { x: 0, filter: "blur(0px)", duration: 0.32, ease: "expo.out", immediateRender: false }, 0);
+
+      UD.callout(tl, document.getElementById("wanjiru-c1"), { t: 0.7, out: 1.8, k: K, s: 1.0 });
+      UD.callout(tl, document.getElementById("wanjiru-c2"), { t: 5.8, out: 7.6, k: K, s: 1.7 });
+      UD.callout(tl, document.getElementById("wanjiru-c3"), { t: 10.0, out: 11.25, k: K, s: 1.3 });
+      UD.callout(tl, document.getElementById("wanjiru-c4"), { t: 10.3, out: 11.25, k: K, s: 1.3, below: true });
+
+      // A nil balance becomes a refund: the whole ground floods to the site's green wash.
+      tl.fromTo("#wanjiru-wash", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.inOut" }, 9.9);
+      // Out to the employer's world: the window drops away as the ground floods slate.
+      tl.fromTo("#wanjiru-slate", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.inOut" }, 11.35);
+      tl.fromTo(cam, { y: last.y }, { y: last.y + 1250, duration: 0.5, ease: "power3.in", immediateRender: false }, 11.4);
+
+      window.__timelines["wanjiru"] = tl;
+    })();
+  </script>
+</template>

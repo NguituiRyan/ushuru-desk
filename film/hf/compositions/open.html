@@ -1,0 +1,73 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #05301f; }
+    #open-canvas { position: absolute; inset: 0; width: 1920px; height: 1080px; display: block; }
+    #open-kicker { left: 120px; top: 742px; font-size: 40px; opacity: 0.92; }
+    #open-early { left: 120px; top: 610px; font-size: 96px; }
+    #open-early .amber { color: var(--amber); }
+    #open-title { left: 140px; top: 150px; font-size: 112px; }
+  </style>
+  <div id="root" data-composition-id="open" data-start="0" data-duration="18.7" data-width="1920" data-height="1080">
+    <canvas id="open-canvas" width="1920" height="1080"></canvas>
+    <div id="open-kicker" class="ud-line"><span class="w">2026</span> <span class="w">tax</span> <span class="w">returns</span></div>
+    <div id="open-early" class="ud-title"><span class="w">Two</span> <span class="w">months</span> <span class="w amber">earlier</span></div>
+    <div id="open-title" class="ud-title"><span class="w">Ushuru</span> <span class="w">Desk</span></div>
+  </div>
+  <script>
+    (function () {
+      const DUR = 18.7;
+      const tl = gsap.timeline({ paused: true });
+      let renderAt = () => {};
+      const proxy = { t: 0 };
+      tl.fromTo(proxy, { t: 0 }, { t: DUR, duration: DUR, ease: "none", onUpdate: () => renderAt(proxy.t) }, 0);
+
+      UD.whenReady("open", ["assets/stills/ushuru-desk.jpg"], ([deskShot]) => {
+        const st = UD.stage(document.getElementById("open-canvas"), { fov: 30 });
+        const table = UD.plinth(6.6, 0.7, 2.6);
+        st.scene.add(table);
+
+        const cal = UD.calendar();
+        cal.group.position.set(-1.7, 0.7, 0.1);
+        cal.group.rotation.y = 0.18;
+        st.scene.add(cal.group);
+
+        const laptop = UD.laptop(deskShot);
+        laptop.position.set(1.25, 0.7, 0.0);
+        laptop.rotation.y = -0.12;
+        st.scene.add(laptop);
+
+        // Camera: the page, a slow arc, across to the laptop, then through its screen.
+        const C = [-1.7, 1.36, 0.1];
+        const sf = UD.screenFrame(laptop);
+        const at = (d, dx, dy) => [sf.c.x + sf.n.x * d + (dx || 0), sf.c.y + sf.n.y * d + (dy || 0), sf.c.z + sf.n.z * d];
+        const keys = [
+          { t: 0, pos: [-1.62, 1.42, 2.8], look: C, fov: 30 },
+          { t: 3.4, pos: [-1.64, 1.4, 2.58], look: C, fov: 30, ease: "inOut2" },
+          { t: 4.0, pos: [-1.64, 1.4, 2.58], look: C, fov: 30 },
+          { t: 13.0, pos: [-1.05, 1.66, 3.5], look: [-1.45, 1.3, 0.1], fov: 30, ease: "inOut2" },
+          { t: 14.0, pos: at(3.7, 0.3, 0.3), look: [sf.c.x - 0.72, sf.c.y - 0.12, sf.c.z], fov: 32, ease: "inOut3" },
+          { t: 17.6, pos: at(2.7, 0.12, 0.12), look: [sf.c.x - 0.26, sf.c.y - 0.05, sf.c.z], fov: 32, ease: "inOut2" },
+          { t: 18.7, pos: at(1.5), look: [sf.c.x, sf.c.y, sf.c.z], fov: 32, ease: "in3" },
+        ];
+
+        renderAt = function (t) {
+          cal.setCurl(Math.PI * 1.04 * UD.ease.inOut2(UD.seg(t, 1.0, 2.2)));
+          cal.setFly(UD.seg(t, 2.15, 3.3));
+          UD.applyCam(st.camera, UD.camAt(keys, t));
+          st.render();
+        };
+        renderAt(proxy.t);
+      });
+
+      // Type in the studio. Captions stand aside while a title lands (captions.html).
+      UD.words(tl, document.getElementById("open-kicker"), 2.5, 0.09);
+      UD.wordsOut(tl, document.getElementById("open-kicker"), 7.6);
+      UD.words(tl, document.getElementById("open-early"), 8.7, 0.1);
+      UD.wordsOut(tl, document.getElementById("open-early"), 12.5);
+      UD.words(tl, document.getElementById("open-title"), 13.1, 0.12);
+      UD.wordsOut(tl, document.getElementById("open-title"), 17.2);
+
+      window.__timelines["open"] = tl;
+    })();
+  </script>
+</template>

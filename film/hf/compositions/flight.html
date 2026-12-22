@@ -1,0 +1,107 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; }
+    #flight-iris { position: absolute; inset: 0; background: #05301f; }
+    #flight-canvas { position: absolute; inset: 0; width: 1920px; height: 1080px; display: block; }
+    .flight-tag {
+      position: absolute; left: 0; top: 0; white-space: nowrap; opacity: 0;
+      font: 700 30px/1 var(--sans); padding: 12px 20px; border-radius: 999px;
+    }
+    #flight-tag-private { background: var(--paper); color: var(--ink); }
+    #flight-tag-model { background: var(--amber); color: var(--ink); }
+    #flight-tag-private b { color: var(--green); }
+  </style>
+  <div id="root" data-composition-id="flight" data-start="0" data-duration="7" data-width="1920" data-height="1080">
+    <div id="flight-iris">
+      <canvas id="flight-canvas" width="1920" height="1080"></canvas>
+      <div class="flight-tag" id="flight-tag-private">Code and salary figures: <b>private context</b></div>
+      <div class="flight-tag" id="flight-tag-model">The AI model never reads them</div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const DUR = 7;
+      const tl = gsap.timeline({ paused: true });
+      const proxy = { t: 0 };
+      let renderAt = () => {};
+      tl.fromTo(proxy, { t: 0 }, { t: DUR, duration: DUR, ease: "none", onUpdate: () => renderAt(proxy.t) }, 0);
+      // Opens from the Allow click (consent.html pushes it to 960, 620).
+      tl.fromTo("#flight-iris", { clipPath: "circle(0px at 960px 620px)" }, { clipPath: "circle(2300px at 960px 620px)", duration: 0.22, ease: "power2.in" }, 0);
+
+      const tagP = document.getElementById("flight-tag-private");
+      const tagM = document.getElementById("flight-tag-model");
+
+      UD.whenReady("flight", ["assets/stills/mbuyu-portal.jpg", "assets/stills/ushuru-p9.jpg"], ([mbuyuShot, ushuruShot]) => {
+        const st = UD.stage(document.getElementById("flight-canvas"), { fov: 34 });
+
+        const left = UD.siteSlab(mbuyuShot, "mbuyu-hr.vercel.app", { frame: UD.C.slate });
+        left.position.set(-3.1, 0, 0.2);
+        left.rotation.y = 0.38;
+        const right = UD.siteSlab(ushuruShot, "ushuru-desk.vercel.app");
+        right.position.set(3.1, 0, 0.2);
+        right.rotation.y = -0.38;
+        const model = UD.modelSlab();
+        model.position.set(0, 3.0, -2.6);
+        st.scene.add(left, right, model);
+
+        const tube = UD.path([[-2.95, 0.95, 0.55], [-1.6, 1.6, 1.15], [0, 1.9, 1.35], [1.6, 1.6, 1.15], [2.95, 0.95, 0.55]], 0.014);
+        st.scene.add(tube);
+        const curve = tube.userData.curve;
+        const folder = UD.p9Folder();
+        st.scene.add(folder);
+
+        // The push into Ushuru Desk's slab at the end.
+        right.updateMatrixWorld(true);
+        const face = right.userData.face;
+        const fc = face.getWorldPosition(new THREE.Vector3());
+        const fn = new THREE.Vector3(0, 0, 1).applyQuaternion(face.getWorldQuaternion(new THREE.Quaternion()));
+        const end = fc.clone().addScaledVector(fn, 1.38);
+
+        const U0 = 0.6;
+        const U1 = 5.3;
+        const tmp = new THREE.Vector3();
+        renderAt = function (t) {
+          const u = UD.ease.inOut2(UD.seg(t, U0, U1));
+          tube.userData.setDrawn(Math.min(1, u + 0.18 * UD.seg(t, 0.3, U0)));
+          const p = curve.getPointAt(u);
+          folder.position.copy(p);
+          const grow = UD.ease.outExpo(UD.seg(t, 0.35, 0.95)) * (1 - 0.5 * UD.ease.in3(UD.seg(t, 4.9, U1)));
+          folder.scale.setScalar(Math.max(0.001, grow));
+          folder.lookAt(tmp.set(p.x * 0.4, p.y + 0.2, p.z + 4)); // faces the viewer as it travels
+          folder.visible = t < U1 + 0.05;
+
+          // Camera: wide on the employer's site, alongside the folder, then into Ushuru Desk's page.
+          let pos;
+          let look;
+          if (t < 6.15) {
+            const f = UD.ease.inOut2(UD.seg(t, 0.2, 5.9));
+            pos = [UD.lerp(-1.9, 1.5, f), UD.lerp(1.8, 2.25, f), UD.lerp(5.6, 5.0, f)];
+            look = [UD.lerp(-2.5, p.x, 0.7), UD.lerp(1.1, p.y + 0.35, 0.7), UD.lerp(0.3, p.z, 0.6)];
+            if (t > 5.4) {
+              const g = UD.ease.inOut2(UD.seg(t, 5.4, 6.15));
+              look = look.map((v, i) => UD.lerp(v, fc.getComponent(i), g));
+            }
+          } else {
+            const g = UD.ease.in3(UD.seg(t, 6.15, 7.0));
+            const from = [1.5, 2.25, 5.0];
+            pos = from.map((v, i) => UD.lerp(v, end.getComponent(i), g));
+            look = [fc.x, fc.y, fc.z];
+          }
+          UD.applyCam(st.camera, { pos, look, fov: 34 });
+          st.render();
+
+          // Tags that track the 3D objects.
+          const a = UD.project(st.camera, [p.x, p.y + 0.42, p.z]);
+          tagP.style.transform = "translate(" + (a.x - 230).toFixed(1) + "px," + (a.y - 40).toFixed(1) + "px)";
+          tagP.style.opacity = (UD.seg(t, 0.9, 1.15) * (1 - UD.seg(t, 4.6, 4.8))).toFixed(3);
+          const m = UD.project(st.camera, [0.85, 3.0, -2.6]);
+          tagM.style.transform = "translate(" + m.x.toFixed(1) + "px," + (m.y - 30).toFixed(1) + "px)";
+          tagM.style.opacity = (UD.seg(t, 3.3, 3.55) * (1 - UD.seg(t, 5.6, 5.8))).toFixed(3);
+        };
+        renderAt(proxy.t);
+      });
+
+      window.__timelines["flight"] = tl;
+    })();
+  </script>
+</template>

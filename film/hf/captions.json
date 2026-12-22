@@ -1,0 +1,17 @@
+{
+  "narration_dir": "../narration",
+  "duration": 105,
+  "lines": [
+    {"file": "s1", "start": 4.0},
+    {"file": "s2", "start": 19.2},
+    {"file": "s3", "start": 36.5},
+    {"file": "s4", "start": 48.4},
+    {"file": "s5", "start": 61.2},
+    {"file": "s6", "start": 75.7},
+    {"file": "s7", "start": 89.4}
+  ],
+  "drops": [[8.6, 10.1], [13.0, 14.6], [84.8, 86.4], [97.8, 200]],
+  "out_html": "compositions/captions.html",
+  "out_srt": "out/ushuru-desk-film.srt",
+  "style": {"bottom": 72, "band": "rgba(8, 69, 44, 0.9)", "ink": "#f6f4ee", "size": 40, "font": "\"Inter\", sans-serif"}
+}

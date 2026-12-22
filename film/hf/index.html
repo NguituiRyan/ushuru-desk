@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Ushuru Desk — film</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+    <script src="assets/js/studio.js"></script>
+    <script src="assets/js/footage.js"></script>
+    <style>
+      /* The site's own faces (Windows system fonts, copied locally; not committed). */
+
+      :root {
+        --green: #0b5d3b;
+        --green-dark: #08452c;
+        --horizon: #05301f;
+        --paper: #f6f4ee;
+        --card: #ffffff;
+        --bar: #ece9e0;
+        --line: #dcd8cc;
+        --ink: #17251f;
+        --ink-soft: #3d4d45;
+        --amber: #f2c14e;
+        --red-ink: #8f2a17;
+        --slate: #1b3a5b;
+        --serif: "Playfair Display", serif;
+        --sans: "Inter", sans-serif;
+        --mono: "IBM Plex Mono", monospace;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--horizon); }
+
+      /* The studio floor behind every flat shot: the same green as the 3D sweep. */
+      .ud-ground {
+        position: absolute; inset: 0;
+        background:
+          radial-gradient(ellipse 70% 55% at 50% 46%, rgba(255, 241, 214, 0.16), rgba(255, 241, 214, 0) 70%),
+          radial-gradient(ellipse 130% 95% at 50% 40%, #0d6844 0%, #0b5d3b 42%, #05301f 100%);
+      }
+      .ud-ground.wash {
+        background:
+          radial-gradient(ellipse 70% 55% at 50% 46%, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 70%),
+          radial-gradient(ellipse 130% 95% at 50% 40%, #eef7f1 0%, #e7f2ec 45%, #b9d8c6 100%);
+      }
+      .ud-ground.slate {
+        background:
+          radial-gradient(ellipse 70% 55% at 50% 46%, rgba(255, 241, 214, 0.14), rgba(255, 241, 214, 0) 70%),
+          radial-gradient(ellipse 130% 95% at 50% 40%, #24496f 0%, #1b3a5b 42%, #0c1d2f 100%);
+      }
+
+      /* The camera: everything that must track the UI lives inside it. */
+      .ud-cam { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+      .ud-window {
+        position: absolute; left: 160px; top: 67px; width: 1600px; height: 946px;
+        border-radius: 14px; overflow: hidden; background: var(--card);
+        box-shadow: 0 30px 80px rgba(3, 30, 19, 0.45), 0 2px 0 rgba(255, 255, 255, 0.06) inset;
+      }
+      .ud-bar {
+        position: absolute; left: 0; top: 0; right: 0; height: 46px; background: var(--bar);
+        border-bottom: 1px solid var(--line); display: flex; align-items: center; padding: 0 18px; gap: 9px;
+      }
+      .ud-bar i { width: 12px; height: 12px; border-radius: 50%; background: var(--line); display: block; }
+      .ud-url {
+        position: absolute; left: 50%; top: 8px; height: 30px; width: 560px; margin-left: -280px;
+        border-radius: 15px; background: var(--paper); border: 1px solid var(--line);
+        font: 400 18px/28px var(--mono); color: var(--ink-soft); text-align: center;
+      }
+      .ud-screen { position: absolute; left: 0; top: 46px; width: 1600px; height: 900px; overflow: hidden; background: var(--paper); }
+      .ud-screen video { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; object-fit: cover; }
+      /* Page space: callouts are placed in the recorded page's own CSS pixels. */
+      .ud-page { position: absolute; left: 0; top: 0; transform-origin: 0 0; transform: scale(var(--k, 1.25)); }
+
+      .ud-callout { position: absolute; opacity: 0; }
+      .ud-callout svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; }
+      .ud-callout rect { fill: none; stroke: var(--amber); stroke-dasharray: 1; stroke-dashoffset: 1; stroke-linecap: round; }
+      .ud-label {
+        position: absolute; left: 0; bottom: 100%; white-space: nowrap; display: block;
+        background: var(--amber); color: var(--ink); font-family: var(--sans); font-weight: 700;
+        border-radius: 999px; line-height: 1;
+      }
+
+      /* Type that lands in the studio or over footage. */
+      .ud-title { position: absolute; font: 700 108px/1.02 var(--serif); color: var(--paper); letter-spacing: -0.01em; }
+      .ud-title .w, .ud-line .w { display: inline-block; }
+      .ud-line { position: absolute; font: 600 40px/1.2 var(--sans); color: var(--paper); }
+      .ud-line.ink, .ud-title.ink { color: var(--ink); }
+      .ud-big { position: absolute; font: 700 160px/1 var(--serif); color: var(--ink); white-space: nowrap; }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="105"
+      data-width="1920"
+      data-height="1080"
+      data-motion-blur="on"
+    >
+      <div id="open" class="clip" data-composition-id="open" data-composition-src="compositions/open.html" data-start="0" data-duration="18.7" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index: 1"></div>
+      <div id="brian" class="clip" data-composition-id="brian" data-composition-src="compositions/brian.html" data-start="18.7" data-duration="17.6" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index: 2"></div>
+      <div id="wanjiru" class="clip" data-composition-id="wanjiru" data-composition-src="compositions/wanjiru.html" data-start="36.3" data-duration="11.9" data-track-index="2" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index: 3"></div>
+      <div id="sharecode" class="clip" data-composition-id="sharecode" data-composition-src="compositions/sharecode.html" data-start="48.2" data-duration="12.8" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index: 4"></div>
+      <div id="consent" class="clip" data-composition-id="consent" data-composition-src="compositions/consent.html" data-start="61" data-duration="3.8" data-track-index="2" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index: 5"></div>
+      <div id="flight" class="clip" data-composition-id="flight" data-composition-src="compositions/flight.html" data-start="64.6" data-duration="7" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index: 6"></div>
+      <div id="import" class="clip" data-composition-id="import" data-composition-src="compositions/import.html" data-start="71.5" data-duration="4" data-track-index="2" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index: 7"></div>
+      <div id="itax" class="clip" data-composition-id="itax" data-composition-src="compositions/itax.html" data-start="75.5" data-duration="13.7" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index: 8"></div>
+      <div id="network" class="clip" data-composition-id="network" data-composition-src="compositions/network.html" data-start="89.2" data-duration="8.7" data-track-index="2" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index: 9"></div>
+      <div id="endcard" class="clip" data-composition-id="endcard" data-composition-src="compositions/endcard.html" data-start="97.7" data-duration="7.3" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index: 10"></div>
+      <div id="captions" class="clip" data-composition-id="captions" data-composition-src="compositions/captions.html" data-start="0" data-duration="105" data-track-index="5" data-track-kind="captions" data-width="1920" data-height="1080" style="z-index: 50"></div>
+
+      <!-- Narration: Kenyan English (en-KE-ChilembaNeural), the published script, unchanged. -->
+      <audio id="vo-s1" class="clip" src="assets/audio/vo-s1.wav" data-start="4" data-duration="14.688" data-track-index="10" data-volume="1"></audio>
+      <audio id="vo-s2" class="clip" src="assets/audio/vo-s2.wav" data-start="19.2" data-duration="16.848" data-track-index="10" data-volume="1"></audio>
+      <audio id="vo-s3" class="clip" src="assets/audio/vo-s3.wav" data-start="36.5" data-duration="11.424" data-track-index="10" data-volume="1"></audio>
+      <audio id="vo-s4" class="clip" src="assets/audio/vo-s4.wav" data-start="48.4" data-duration="12.384" data-track-index="10" data-volume="1"></audio>
+      <audio id="vo-s5" class="clip" src="assets/audio/vo-s5.wav" data-start="61.2" data-duration="14.064" data-track-index="10" data-volume="1"></audio>
+      <audio id="vo-s6" class="clip" src="assets/audio/vo-s6.wav" data-start="75.7" data-duration="13.272" data-track-index="10" data-volume="1"></audio>
+      <audio id="vo-s7" class="clip" src="assets/audio/vo-s7.wav" data-start="89.4" data-duration="12.336" data-track-index="10" data-volume="1"></audio>
+      <!-- SFX:BEGIN (generated by tools/place_sfx.py from sfx-cues.json; edit the cues, not this block) -->
+      <audio id="sfx-01" class="clip" src="assets/sfx/paper-slide-1.wav" data-start="1" data-duration="1.027" data-track-index="11" data-volume="0.5"></audio><!-- open: the calendar page curls -->
+      <audio id="sfx-02" class="clip" src="assets/sfx/whoosh-1.wav" data-start="2.15" data-duration="0.847" data-track-index="11" data-volume="0.4"></audio><!-- open: the page flies off to 30 APRIL -->
+      <audio id="sfx-03" class="clip" src="assets/sfx/pop.wav" data-start="2.5" data-duration="0.464" data-track-index="12" data-volume="0.4"></audio><!-- open: kicker lands -->
+      <audio id="sfx-04" class="clip" src="assets/sfx/pop.wav" data-start="8.7" data-duration="0.464" data-track-index="11" data-volume="0.4"></audio><!-- open: two months earlier lands -->
+      <audio id="sfx-05" class="clip" src="assets/sfx/whoosh-2.wav" data-start="13" data-duration="0.767" data-track-index="11" data-volume="0.3"></audio><!-- open: camera crosses to the laptop -->
+      <audio id="sfx-06" class="clip" src="assets/sfx/key-tick-1.wav" data-start="13.1" data-duration="0.369" data-track-index="12" data-volume="0.5"></audio><!-- open: title lands -->
+      <audio id="sfx-07" class="clip" src="assets/sfx/riser.wav" data-start="17.7" data-duration="1.974" data-track-index="11" data-volume="0.3"></audio><!-- open: push towards the screen -->
+      <audio id="sfx-08" class="clip" src="assets/sfx/whoosh-1.wav" data-start="18.6" data-duration="0.847" data-track-index="12" data-volume="0.35"></audio><!-- open: through the screen -->
+      <audio id="sfx-09" class="clip" src="assets/sfx/key-tick-2.wav" data-start="23.7" data-duration="0.37" data-track-index="11" data-volume="0.55"></audio><!-- brian: callout 1 -->
+      <audio id="sfx-10" class="clip" src="assets/sfx/key-tick-3.wav" data-start="26.8" data-duration="0.372" data-track-index="11" data-volume="0.55"></audio><!-- brian: callout 2 -->
+      <audio id="sfx-11" class="clip" src="assets/sfx/key-tick-1.wav" data-start="29.3" data-duration="0.369" data-track-index="11" data-volume="0.55"></audio><!-- brian: callout 3 -->
+      <audio id="sfx-12" class="clip" src="assets/sfx/impact.wav" data-start="32.3" data-duration="1.85" data-track-index="11" data-volume="0.6"></audio><!-- brian: KES 90,851 big -->
+      <audio id="sfx-13" class="clip" src="assets/sfx/whoosh-2.wav" data-start="34" data-duration="0.767" data-track-index="12" data-volume="0.3"></audio><!-- brian: the figure goes back -->
+      <audio id="sfx-14" class="clip" src="assets/sfx/key-tick-2.wav" data-start="34.7" data-duration="0.37" data-track-index="11" data-volume="0.55"></audio><!-- brian: callout 4 -->
+      <audio id="sfx-15" class="clip" src="assets/sfx/whoosh-1.wav" data-start="36.02" data-duration="0.847" data-track-index="11" data-volume="0.4"></audio><!-- brian: whip to Wanjiru -->
+      <audio id="sfx-16" class="clip" src="assets/sfx/key-tick-3.wav" data-start="37" data-duration="0.372" data-track-index="11" data-volume="0.55"></audio><!-- wanjiru: callout 1 -->
+      <audio id="sfx-17" class="clip" src="assets/sfx/key-tick-1.wav" data-start="42.1" data-duration="0.369" data-track-index="11" data-volume="0.55"></audio><!-- wanjiru: callout 2 -->
+      <audio id="sfx-18" class="clip" src="assets/sfx/riser.wav" data-start="44.6" data-duration="1.974" data-track-index="11" data-volume="0.3"></audio><!-- wanjiru: towards the refund -->
+      <audio id="sfx-19" class="clip" src="assets/sfx/pop.wav" data-start="46.2" data-duration="0.464" data-track-index="12" data-volume="0.5"></audio><!-- wanjiru: nil balance becomes a refund -->
+      <audio id="sfx-20" class="clip" src="assets/sfx/key-tick-2.wav" data-start="46.3" data-duration="0.37" data-track-index="13" data-volume="0.55"></audio><!-- wanjiru: callout 3 -->
+      <audio id="sfx-21" class="clip" src="assets/sfx/whoosh-2.wav" data-start="47.65" data-duration="0.767" data-track-index="11" data-volume="0.35"></audio><!-- wanjiru: out to the employer's world -->
+      <audio id="sfx-22" class="clip" src="assets/sfx/whoosh-1.wav" data-start="50.6" data-duration="0.847" data-track-index="11" data-volume="0.3"></audio><!-- sharecode: the HR portal rises -->
+      <audio id="sfx-23" class="clip" src="assets/sfx/key-tick-3.wav" data-start="51.5" data-duration="0.372" data-track-index="11" data-volume="0.55"></audio><!-- sharecode: fictional demo company -->
+      <audio id="sfx-24" class="clip" src="assets/sfx/key-tick-1.wav" data-start="53.8" data-duration="0.369" data-track-index="11" data-volume="0.55"></audio><!-- sharecode: one-time share code -->
+      <audio id="sfx-25" class="clip" src="assets/sfx/key-tick-2.wav" data-start="55.9" data-duration="0.37" data-track-index="11" data-volume="0.55"></audio><!-- sharecode: Brian's code -->
+      <audio id="sfx-26" class="clip" src="assets/sfx/pop.wav" data-start="57" data-duration="0.464" data-track-index="11" data-volume="0.45"></audio><!-- sharecode: the code lifts -->
+      <audio id="sfx-27" class="clip" src="assets/sfx/whoosh-2.wav" data-start="57.15" data-duration="0.767" data-track-index="12" data-volume="0.35"></audio><!-- sharecode: across to Ushuru Desk -->
+      <audio id="sfx-28" class="clip" src="assets/sfx/click.wav" data-start="57.65" data-duration="0.388" data-track-index="11" data-volume="0.5"></audio><!-- sharecode: the code lands in the field -->
+      <audio id="sfx-29" class="clip" src="assets/sfx/key-tick-3.wav" data-start="58.4" data-duration="0.372" data-track-index="11" data-volume="0.55"></audio><!-- sharecode: typed on the page -->
+      <audio id="sfx-30" class="clip" src="assets/sfx/key-tick-1.wav" data-start="63" data-duration="0.369" data-track-index="11" data-volume="0.55"></audio><!-- consent: asks before contacting the employer -->
+      <audio id="sfx-31" class="clip" src="assets/sfx/whoosh-1.wav" data-start="64.25" data-duration="0.847" data-track-index="11" data-volume="0.35"></audio><!-- consent: push into Allow -->
+      <audio id="sfx-32" class="clip" src="assets/sfx/click.wav" data-start="64.55" data-duration="0.388" data-track-index="12" data-volume="0.6"></audio><!-- consent: Allow -->
+      <audio id="sfx-33" class="clip" src="assets/sfx/paper-slide-2.wav" data-start="65.2" data-duration="0.987" data-track-index="11" data-volume="0.45"></audio><!-- flight: the P9 sets off -->
+      <audio id="sfx-34" class="clip" src="assets/sfx/key-tick-2.wav" data-start="67.9" data-duration="0.37" data-track-index="11" data-volume="0.5"></audio><!-- flight: private context tags -->
+      <audio id="sfx-35" class="clip" src="assets/sfx/riser.wav" data-start="69.4" data-duration="1.974" data-track-index="11" data-volume="0.35"></audio><!-- flight: riser into the arrival -->
+      <audio id="sfx-36" class="clip" src="assets/sfx/whoosh-2.wav" data-start="70.75" data-duration="0.767" data-track-index="12" data-volume="0.35"></audio><!-- flight: push into the Ushuru slab -->
+      <audio id="sfx-37" class="clip" src="assets/sfx/impact.wav" data-start="71.5" data-duration="1.85" data-track-index="11" data-volume="0.55"></audio><!-- import: the P9 arrives -->
+      <audio id="sfx-38" class="clip" src="assets/sfx/key-tick-3.wav" data-start="72.9" data-duration="0.372" data-track-index="12" data-volume="0.55"></audio><!-- import: P9 from the employer's site -->
+      <audio id="sfx-39" class="clip" src="assets/sfx/key-tick-1.wav" data-start="78.2" data-duration="0.369" data-track-index="11" data-volume="0.55"></audio><!-- itax: mapped to the iTax form -->
+      <audio id="sfx-40" class="clip" src="assets/sfx/key-tick-2.wav" data-start="80" data-duration="0.37" data-track-index="11" data-volume="0.55"></audio><!-- itax: the page asks first -->
+      <audio id="sfx-41" class="clip" src="assets/sfx/pop.wav" data-start="84.75" data-duration="0.464" data-track-index="11" data-volume="0.5"></audio><!-- itax: Never logs in to iTax -->
+      <audio id="sfx-42" class="clip" src="assets/sfx/whoosh-1.wav" data-start="88.6" data-duration="0.847" data-track-index="11" data-volume="0.35"></audio><!-- itax: pull back to the studio -->
+      <audio id="sfx-43" class="clip" src="assets/sfx/whoosh-2.wav" data-start="89.5" data-duration="0.767" data-track-index="11" data-volume="0.3"></audio><!-- network: paths draw -->
+      <audio id="sfx-44" class="clip" src="assets/sfx/paper-slide-1.wav" data-start="94.05" data-duration="1.027" data-track-index="11" data-volume="0.35"></audio><!-- network: the terminal slides in -->
+      <audio id="sfx-45" class="clip" src="assets/sfx/tick-run-55.wav" data-start="94.9" data-duration="2.04" data-track-index="12" data-volume="0.45"></audio><!-- network: the checker prints 28 lines -->
+      <audio id="sfx-46" class="clip" src="assets/sfx/stamp-1.wav" data-start="96.46" data-duration="0.73" data-track-index="11" data-volume="0.65"></audio><!-- network: PASS, ushuru-desk -->
+      <audio id="sfx-47" class="clip" src="assets/sfx/stamp-2.wav" data-start="97.11" data-duration="1" data-track-index="12" data-volume="0.65"></audio><!-- network: PASS, mbuyu-hr -->
+      <audio id="sfx-48" class="clip" src="assets/sfx/stamp-1.wav" data-start="97.82" data-duration="0.73" data-track-index="11" data-volume="0.75"></audio><!-- endcard: the mark stamps in -->
+      <audio id="sfx-49" class="clip" src="assets/sfx/pop.wav" data-start="99.75" data-duration="0.464" data-track-index="11" data-volume="0.45"></audio><!-- endcard: Built by Rytrix -->
+      <!-- SFX:END -->
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = gsap.timeline({ paused: true });
+    </script>
+  </body>
+</html>

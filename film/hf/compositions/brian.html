@@ -1,0 +1,64 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; --k: 1.25; }
+    #brian-big { left: 0; top: 380px; width: 1920px; text-align: center; opacity: 0; }
+    #brian-big .k { display: block; font: 600 40px/1 var(--sans); color: var(--amber); margin-bottom: 26px; letter-spacing: 0.02em; }
+    #brian-big .n { display: inline-block; font: 700 180px/1 var(--serif); color: var(--paper); }
+  </style>
+  <div id="root" data-composition-id="brian" data-start="0" data-duration="17.6" data-width="1920" data-height="1080">
+    <div class="ud-ground"></div>
+    <div class="ud-cam" id="brian-cam">
+      <div class="ud-window">
+        <div class="ud-bar"><i></i><i></i><i></i><span class="ud-url">ushuru-desk.vercel.app</span></div>
+        <div class="ud-screen">
+          <video id="brian-video" class="clip" src="assets/footage/s2.mp4" data-start="0" data-duration="17.6" data-media-start="0" data-track-index="1" muted playsinline></video>
+          <div class="ud-page">
+            <div class="ud-callout" id="brian-c1" style="left: 846px; top: 596px; width: 340px; height: 22px"><svg><rect width="100%" height="100%" pathLength="1"></rect></svg><span class="ud-label">Site action</span></div>
+            <div class="ud-callout" id="brian-c2" style="left: 62px; top: 336px; width: 716px; height: 384px"><svg><rect width="100%" height="100%" pathLength="1"></rect></svg><span class="ud-label">P9 · job 1</span></div>
+            <div class="ud-callout" id="brian-c3" style="left: 62px; top: 212px; width: 716px; height: 330px"><svg><rect width="100%" height="100%" pathLength="1"></rect></svg><span class="ud-label">P9 · job 2</span></div>
+            <div class="ud-callout" id="brian-c4" style="left: 884px; top: 310px; width: 284px; height: 118px"><svg><rect width="100%" height="100%" pathLength="1"></rect></svg><span class="ud-label">Personal relief given twice</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="brian-big" class="ud-big"><span class="k">Tax still to pay</span><span class="n">KES 90,851</span></div>
+  </div>
+  <script>
+    (function () {
+      const K = 1.25; // recorded viewport 1280 px wide, shown 1600 px wide
+      const tl = gsap.timeline({ paused: true });
+      const cam = document.getElementById("brian-cam");
+
+      // Window settles from the laptop push-through, then pushes in where the story is.
+      const OWES = { rect: [63, 90, 712, 90], s: 1.6 };
+      const last = UD.camMoves(tl, cam, K, [
+        { s: 1.25 },
+        { t: 0, s: 1.0, dur: 0.6, ease: "expo.out" },
+        { t: 1.4, rect: [830, 300, 420, 420], s: 1.7, dur: 0.6 },
+        { t: 7.5, rect: [40, 330, 750, 390], s: 1.35, dur: 0.6 },
+        { t: 10.1, rect: [40, 200, 750, 360], s: 1.35, dur: 0.45 },
+        { t: 12.3, rect: OWES.rect, s: OWES.s, dur: 0.55 },
+        { t: 15.6, rect: [880, 300, 300, 260], s: 1.7, dur: 0.55 },
+      ]);
+      UD.callout(tl, document.getElementById("brian-c1"), { t: 5.0, out: 7.3, k: K, s: 1.7 });
+      UD.callout(tl, document.getElementById("brian-c2"), { t: 8.1, out: 9.9, k: K, s: 1.35 });
+      UD.callout(tl, document.getElementById("brian-c3"), { t: 10.6, out: 12.1, k: K, s: 1.35 });
+      UD.callout(tl, document.getElementById("brian-c4"), { t: 16.0, out: 17.3, k: K, s: 1.7, below: true });
+
+      // KES 90,851 is carried out of the page, held, and put back.
+      const c = UD.camFor(K, OWES);
+      const ui = UD.pageToStage(K, 244 + 67, 104 + 20); // the figure inside the box
+      const from = { x: ui[0] * c.scale + c.x - 960, y: ui[1] * c.scale + c.y - 520, scale: 0.36 };
+      const big = document.getElementById("brian-big");
+      tl.fromTo(cam, { opacity: 1, filter: "blur(0px)" }, { opacity: 0.2, filter: "blur(10px)", duration: 0.4, ease: "power2.inOut" }, 13.6);
+      tl.fromTo(big, Object.assign({ opacity: 0 }, from), { opacity: 1, x: 0, y: 0, scale: 1, duration: 0.6, ease: "expo.out" }, 13.6);
+      tl.to(big, Object.assign({ opacity: 0, duration: 0.35, ease: "power3.in" }, from), 15.3);
+      tl.to(cam, { opacity: 1, filter: "blur(0px)", duration: 0.35, ease: "power2.inOut" }, 15.3);
+
+      // Whip out to the right: Wanjiru's shot lands from the other side.
+      tl.fromTo(cam, { x: last.x }, { x: last.x - 760, duration: 0.28, ease: "power3.in", immediateRender: false }, 17.32);
+
+      window.__timelines["brian"] = tl;
+    })();
+  </script>
+</template>

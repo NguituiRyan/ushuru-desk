@@ -1,0 +1,97 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; --k: 1.25; }
+    #sharecode-green { opacity: 0; }
+    #sharecode-title { left: 150px; top: 380px; font-size: 120px; }
+    #sharecode-sub { left: 154px; top: 520px; font-size: 40px; opacity: 0.9; }
+    #sharecode-chip {
+      position: absolute; left: 0; top: 0; padding: 14px 26px; border-radius: 12px;
+      background: var(--paper); color: var(--ink); font: 700 44px/1 var(--mono); letter-spacing: 0.04em;
+      box-shadow: 0 18px 40px rgba(3, 20, 30, 0.45); opacity: 0; white-space: nowrap;
+    }
+  </style>
+  <div id="root" data-composition-id="sharecode" data-start="0" data-duration="12.8" data-width="1920" data-height="1080">
+    <div class="ud-ground slate"></div>
+    <div class="ud-ground" id="sharecode-green"></div>
+    <div id="sharecode-title" class="ud-title"><span class="w">Agent</span> <span class="w">to</span> <span class="w">agent</span></div>
+    <div id="sharecode-sub" class="ud-line"><span class="w">The</span> <span class="w">employer's</span> <span class="w">site</span> <span class="w">→</span> <span class="w">Ushuru</span> <span class="w">Desk</span></div>
+
+    <!-- The fictional employer's HR portal -->
+    <div class="ud-cam" id="sharecode-rise"><div class="ud-cam" id="sharecode-cam">
+      <div class="ud-window">
+        <div class="ud-bar"><i></i><i></i><i></i><span class="ud-url">mbuyu-hr.vercel.app</span></div>
+        <div class="ud-screen">
+          <video id="sharecode-video" class="clip" data-hf-media-start-basis="local" src="assets/footage/s4.mp4" data-start="2.4" data-duration="10.4" data-media-start="2.2" data-track-index="1" muted playsinline></video>
+          <div class="ud-page">
+            <div class="ud-callout" id="sharecode-c1" style="left: 0px; top: 0px; width: 1280px; height: 34px"><svg><rect width="100%" height="100%" pathLength="1"></rect></svg><span class="ud-label">A fictional demo company</span></div>
+            <div class="ud-callout" id="sharecode-c2" style="left: 60px; top: 526px; width: 250px; height: 44px"><svg><rect width="100%" height="100%" pathLength="1"></rect></svg><span class="ud-label">One-time share code</span></div>
+            <div class="ud-callout" id="sharecode-c3" style="left: 72px; top: 300px; width: 200px; height: 38px"><svg><rect width="100%" height="100%" pathLength="1"></rect></svg><span class="ud-label">Brian's code</span></div>
+          </div>
+        </div>
+      </div>
+    </div></div>
+
+    <!-- Ushuru Desk's page, where the code is typed -->
+    <div class="ud-cam" id="sharecode-slide"><div class="ud-cam" id="sharecode-cam2">
+      <div class="ud-window">
+        <div class="ud-bar"><i></i><i></i><i></i><span class="ud-url">ushuru-desk.vercel.app</span></div>
+        <div class="ud-screen">
+          <video id="sharecode-video2" class="clip" data-hf-media-start-basis="local" src="assets/footage/s5.mp4" data-start="9.1" data-duration="3.7" data-media-start="0" data-track-index="2" muted playsinline></video>
+          <div class="ud-page">
+            <div class="ud-callout" id="sharecode-c4" style="left: 466px; top: 382px; width: 296px; height: 40px"><svg><rect width="100%" height="100%" pathLength="1"></rect></svg><span class="ud-label">Typed on the page, never in the chat</span></div>
+          </div>
+        </div>
+      </div>
+    </div></div>
+    <div id="sharecode-chip">MBY-3HBR-9XTA</div>
+  </div>
+  <script>
+    (function () {
+      const K = 1.25;
+      const tl = gsap.timeline({ paused: true });
+      const cam = document.getElementById("sharecode-cam");
+      const cam2 = document.getElementById("sharecode-cam2");
+
+      // Chapter line on the employer's slate ground.
+      UD.words(tl, document.getElementById("sharecode-title"), 0.25, 0.12);
+      UD.words(tl, document.getElementById("sharecode-sub"), 0.9, 0.07);
+      UD.wordsOut(tl, document.getElementById("sharecode-title"), 2.2);
+      UD.wordsOut(tl, document.getElementById("sharecode-sub"), 2.25, 0.02);
+
+      // The portal rises in; push to the button, then to the code.
+      const CODE = { rect: [64, 250, 712, 260], s: 1.6 };
+      const last = UD.camMoves(tl, cam, K, [
+        { s: 1.0 },
+        { t: 5.0, rect: [40, 60, 760, 520], s: 1.35, dur: 0.6 },
+        { t: 7.2, rect: CODE.rect, s: CODE.s, dur: 0.55 },
+      ]);
+      tl.fromTo("#sharecode-rise", { y: 1150 }, { y: 0, duration: 0.6, ease: "expo.out" }, 2.4);
+      UD.callout(tl, document.getElementById("sharecode-c1"), { t: 3.3, out: 4.9, k: K, s: 1.0, below: true });
+      UD.callout(tl, document.getElementById("sharecode-c2"), { t: 5.6, out: 7.1, k: K, s: 1.35, below: true });
+      UD.callout(tl, document.getElementById("sharecode-c3"), { t: 7.7, out: 8.75, k: K, s: CODE.s, below: true });
+
+      // Carry across: the code lifts off the portal and lands in Ushuru Desk's box.
+      const c = UD.camFor(K, CODE);
+      const codeAt = UD.pageToStage(K, 172, 319);
+      const chip = document.getElementById("sharecode-chip");
+      const chipW = 400; // approx. rendered width of the chip, for centring
+      const startX = codeAt[0] * c.scale + c.x - chipW / 2;
+      const startY = codeAt[1] * c.scale + c.y - 36;
+      const BOX = { rect: [40, 220, 760, 270], s: 1.55 };
+      const c2 = UD.camFor(K, BOX);
+      const fieldAt = UD.pageToStage(K, 560, 402);
+      tl.fromTo(chip, { opacity: 0, x: startX, y: startY, scale: 0.9 }, { opacity: 1, scale: 1.25, y: startY - 40, duration: 0.3, ease: "expo.out" }, 8.8);
+      tl.fromTo(cam, { x: last.x }, { x: last.x - 2300, duration: 0.55, ease: "power3.in", immediateRender: false }, 8.95);
+      tl.fromTo("#sharecode-green", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.inOut" }, 9.0);
+      UD.camMoves(tl, cam2, K, [BOX]);
+      // Ushuru Desk's window waits off-frame right and slides in under the chip.
+      tl.fromTo("#sharecode-slide", { x: 2300 }, { x: 0, duration: 0.6, ease: "expo.out" }, 9.15);
+      // GSAP scales the chip about its centre, so its centre sits at x + chipW / 2 whatever the scale.
+      tl.to(chip, { x: fieldAt[0] * c2.scale + c2.x - chipW / 2, y: fieldAt[1] * c2.scale + c2.y - 36, scale: 0.55, duration: 0.6, ease: "power2.inOut" }, 9.45);
+      tl.to(chip, { opacity: 0, duration: 0.2, ease: "power2.in" }, 10.1);
+      UD.callout(tl, document.getElementById("sharecode-c4"), { t: 10.2, out: 12.6, k: K, s: BOX.s, below: true });
+
+      window.__timelines["sharecode"] = tl;
+    })();
+  </script>
+</template>
