@@ -32,7 +32,7 @@ Open **https://ushuru-desk.vercel.app/**. With no key, a scripted demo model on 
 
 ### Inspiration
 
-Every salaried Kenyan must file an annual income tax return, even when PAYE was deducted every month. For the 2026 year of income, the Finance Act 2026 moves the deadline from 30 June to **30 April 2027**: two months less, for millions of people. In 2025, KRA reported that 79% of returns were filed on time, and iTax is notoriously overloaded on deadline day. The pain points never change. The pre-filled return locks its fields. People with two jobs suddenly owe tax, because both employers gave personal relief. Insurance and pension reliefs that never reached the P9 go unclaimed.
+Every salaried Kenyan must file an annual income tax return, even when PAYE was deducted every month. For the 2026 year of income, the Finance Act 2026 moves the deadline from 30 June to **30 April 2027**: two months less, for millions of people. In 2025, [KRA reported](https://www.kra.go.ke/news-center/press-release/2234-kra-grows-revenue-by-6-8-despite-tough-economic-environment-3) that 79% of returns were filed on time, and so many people tried to file on deadline day that [KRA waived the late-filing penalties](https://www.kra.go.ke/news-center/public-notices/2228-waiver-of-interest-and-penalties-on-late-filing-of-returns-section-89-5a-b) until 5 July. The pain points never change. The pre-filled return locks its fields. People with two jobs suddenly owe tax, because both employers gave personal relief. Insurance and pension reliefs that never reached the P9 go unclaimed.
 
 ### What it does
 
@@ -47,6 +47,10 @@ Ushuru Desk is a tax-prep desk for salaried employees, with an assistant whose a
 - **Shares a community tool.** `kenya_paye` is a public network at `https://ushuru-desk.vercel.app/kenya_paye`. Any agentic site, such as a payroll, HR, loan or job site, can call it for monthly PAYE and net pay under the 2026 rules. Mbuyu Freight HR already does. That address opens a guide with the lines to copy, and a one-page example site on another host shows the call working: https://mbuyu-hr.vercel.app/examples/paye-caller/.
 
 The desk never files, never logs in to iTax, and never asks for a password, KRA PIN or ID number. You file yourself.
+
+### Why an agentic website, not a calculator
+
+iTax pre-fills PAYE from employers' returns, but it locks those fields and never explains them. Ushuru Desk gets the employer's own P9 with the employee's consent, checks it against the rules line by line, and shows why the balance is what it is, before the employee opens iTax. And because the tax rules are a public agent network, any payroll, HR or loan site can call the same tested code.
 
 ### How we built it
 
@@ -117,6 +121,7 @@ The site comes first. The judges' batch check skips GitHub links anyway: I ran i
 | `3-p9-imported.jpg` | The P9 arrives as private context and fills the page |
 | `4-itax-map.jpg` | Every figure mapped to the pre-filled iTax return |
 | `5-finalise-dialog.jpg` | The page asks before the irreversible step |
+| `7-community-tool.jpg` | A community tool: another site calls Ushuru Desk's public kenya_paye network, after a consent card |
 
 On 21 Dec Devpost saved them as thumbnail, share code, consent card, Brian, finalise dialog, P9 imported, iTax map. Drag them back into the order above on the entry's edit page (CHECKLIST item 9a).
 
