@@ -238,6 +238,81 @@ export class DeskState {
   }
 
   /**
+   * What an operation would change on the desk, without changing it: the operation runs on
+   * a copy, which runs the same checks, and the copy is compared with this desk.
+   *
+   * :param operation: A function that takes a DeskState and runs one operation on it,
+   *   such as (desk) => desk.setReliefs({insurancePremiums: 400000}).
+   * :return: {ok: true, changes: [{label, from, to}]}, empty when nothing would change, or
+   *   the operation's own refusal.
+   */
+  preview(operation) {
+    const copy = new DeskState(null);
+    copy.filer = { ...this.filer };
+    copy.employers = this.employers.map((p9) => ({ ...p9 }));
+    copy.reliefs = { ...this.reliefs };
+    copy.pack = this.pack;
+    copy.employerLink = { ...this.employerLink };
+    const result = operation(copy);
+    if (!result || result.ok === false) {
+      return result || { ok: false, reason: "Nothing would change." };
+    }
+    return { ok: true, changes: DeskState.changesBetween(this, copy) };
+  }
+
+  /**
+   * True when the desk holds no figures at all: no employer and no relief.
+   */
+  isEmpty() {
+    return this.employers.length === 0
+      && RELIEF_FIELDS.every((field) => !this.reliefs[field.key])
+      && !this.reliefs.disabilityCertificate;
+  }
+
+  /**
+   * Every figure that differs between two desks, as the visitor reads it.
+   *
+   * :param before: The desk now.
+   * :param after: The desk after the change.
+   * :return: A list of {label, from, to}, in the page's order.
+   */
+  static changesBetween(before, after) {
+    const kes = (n) => `KES ${Math.round(n || 0).toLocaleString("en-KE")}`;
+    const changes = [];
+    const slots = Math.max(before.employers.length, after.employers.length);
+    for (let index = 0; index < slots; index += 1) {
+      const old = before.employers[index];
+      const next = after.employers[index];
+      const name = (next || old).employer || `Employer ${index + 1}`;
+      if (old && !next) {
+        changes.push({ label: `${name}: its P9`, from: "on the desk", to: "removed" });
+        continue;
+      }
+      if (old && next && old.employer !== next.employer) {
+        changes.push({ label: `Employer ${index + 1}`, from: old.employer, to: next.employer });
+      }
+      for (const field of P9_FIELDS) {
+        const from = old ? old[field.key] || 0 : 0;
+        const to = next[field.key] || 0;
+        if (!old || from !== to) {
+          changes.push({ label: `${name}: ${field.label} (P9 column ${field.column})`, from: old ? kes(from) : "empty", to: kes(to) });
+        }
+      }
+    }
+    for (const field of RELIEF_FIELDS) {
+      const from = before.reliefs[field.key] || 0;
+      const to = after.reliefs[field.key] || 0;
+      if (from !== to) {
+        changes.push({ label: field.label, from: kes(from), to: kes(to) });
+      }
+    }
+    if (!!before.reliefs.disabilityCertificate !== !!after.reliefs.disabilityCertificate) {
+      changes.push({ label: "KRA disability exemption certificate for 2026", from: before.reliefs.disabilityCertificate ? "Yes" : "No", to: after.reliefs.disabilityCertificate ? "Yes" : "No" });
+    }
+    return changes;
+  }
+
+  /**
    * Remove one employer's P9.
    *
    * :param slot: The slot, 1 to 3.

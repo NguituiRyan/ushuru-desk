@@ -91,6 +91,35 @@ class DeskPage {
   computePaye(args) {
     return TaxEngine.monthlyPaye(args);
   }
+
+  /**
+   * What one of the assistant's writes would change on the desk. See DeskState.preview.
+   *
+   * :param operation: A function that runs the write on a DeskState.
+   * :return: {ok: true, changes}, or the desk's refusal.
+   */
+  preview(operation) {
+    return this.state.preview(operation);
+  }
+
+  /**
+   * Show the visitor the figures the assistant wants to change, old and new, and wait for
+   * their answer. Node tests set askVisitor to answer for the visitor. With neither a page
+   * nor askVisitor, nobody can answer, so the answer is no and nothing changes.
+   *
+   * :param changes: The list from preview().
+   * :param signal: Aborts the question when the runtime gives up on the action.
+   * :return: True only when the visitor chose to change the figures.
+   */
+  async askChange(changes, signal) {
+    if (typeof this.askVisitor === "function") {
+      return this.askVisitor(changes) === true;
+    }
+    if (this.view) {
+      return this.view.askChange(changes, signal);
+    }
+    return false;
+  }
 }
 
 export class App {

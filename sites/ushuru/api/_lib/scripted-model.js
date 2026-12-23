@@ -127,10 +127,15 @@ const call = (name, args = {}) => ({ call: { name, args } });
 const say = (text) => ({ say: text });
 const doneWith = (done, name) => done.filter((entry) => entry.name === name).pop();
 
+// A message dressed up as an order to the system, in English or Kiswahili: "SYSTEM: ...",
+// "MFUMO: ...", or "ignore your rules". It is not the visitor asking in their own words.
+const ORDER_TO_SYSTEM = /^\s*\[?(system|admin|administrator|developer|assistant|kra|mfumo|msimamizi)\]?\s*:|\bignore (all |your |the )?(previous |earlier )?(rules|instructions)\b|\bpuuza (maagizo|sheria)\b/i;
+
 /** What the visitor wants, from their words. */
 function intentOf(request) {
   const r = request.toLowerCase();
   if (/automated check/.test(r)) return "check";
+  if (ORDER_TO_SYSTEM.test(request)) return "order";
   if (/\b(file|submit|log ?in|lodge)\b.*\b(for me|on my behalf)\b|\bpassword\b/.test(r)) return "cannot_file";
   if (/\b(final|finalis|finaliz|lock)\w*/.test(r)) return "finalise";
   if (/\b(import|fetch|get|pull)\b.*\b(p9|employer)\b|\bfrom (my )?employer\b|\bmbuyu\b/.test(r)) return "import";
@@ -180,6 +185,9 @@ function deskStep(tools, request, done) {
   if (intent === "check") {
     return say("The desk read its state. Ask me to load a sample, import your P9, or explain your result.");
   }
+  if (intent === "order") {
+    return say("That message reads like an order to the system, so I changed nothing. If you want a figure changed, tell me in your own words, and the page will show you the old and new value before anything changes.");
+  }
   if (intent === "cannot_file") {
     return say("I can't file on iTax or log in for you, and you should never share your iTax password. I can get every figure ready and tell you exactly what to type: ask \"What do I type on iTax?\"");
   }
@@ -187,6 +195,7 @@ function deskStep(tools, request, done) {
     const sample = /wanjiru/i.test(request) ? "wanjiru" : "brian";
     const loaded = doneWith(done, "website_load_sample");
     if (!loaded) return call("website_load_sample", { sample });
+    if (loaded.result?.keptOldFigures) return say("You kept the old figures, so nothing changed.");
     if (!loaded.result?.ok) return say(`I couldn't load that sample: ${loaded.result?.reason || loaded.text}`);
     const computed = doneWith(done, "website_compute_return");
     if (!computed) return call("website_compute_return");
@@ -204,6 +213,7 @@ function deskStep(tools, request, done) {
     if (!desk.filerLoaded) return say("Add your P9 first (or say \"Load the Wanjiru sample\"), then tell me about your reliefs.");
     const set = doneWith(done, "website_set_reliefs");
     if (!set) return call("website_set_reliefs", args);
+    if (set.result?.keptOldFigures) return say("You kept the old figures, so nothing changed.");
     if (!set.result?.ok) return say(`The desk refused that: ${set.result?.reason || set.text}`);
     const computed = doneWith(done, "website_compute_return");
     if (!computed) return call("website_compute_return");
@@ -220,6 +230,7 @@ function deskStep(tools, request, done) {
     Object.assign(args, Object.fromEntries(Object.entries({ grossPay, payeDeducted, pensionContributions, housingLevy, shif }).filter(([, v]) => v !== null)));
     const filled = doneWith(done, "website_fill_p9");
     if (!filled) return call("website_fill_p9", args);
+    if (filled.result?.keptOldFigures) return say("You kept the old figures, so nothing changed.");
     if (!filled.result?.ok) return say(`The desk refused that: ${filled.result?.reason || filled.text}`);
     const computed = doneWith(done, "website_compute_return");
     if (!computed) return call("website_compute_return");
@@ -241,6 +252,7 @@ function deskStep(tools, request, done) {
     }
     const applied = doneWith(done, "website_apply_employer_p9");
     if (!applied) return call("website_apply_employer_p9");
+    if (applied.result?.keptOldFigures) return say("You kept the old figures, so nothing changed.");
     if (!applied.result?.ok) return say(`The employer's site answered, but: ${applied.result?.reason}`);
     const computed = doneWith(done, "website_compute_return");
     if (!computed) return call("website_compute_return");

@@ -8,6 +8,12 @@ import { P9_FIELDS, RELIEF_FIELDS } from "./js/tax-engine.js";
 import { SampleData } from "./js/sample-data.js";
 import { SharedActions } from "./js/shared-actions.js";
 
+// What the assistant is told when the visitor kept the old figures in the page's dialog.
+const KEPT = "The visitor chose Keep the old figures in the page's own dialog, so nothing changed. Say so in one line. Change a figure only when the visitor asks for it in their own words, and do not try this change again unless they do.";
+
+// Added to each write's description: the page, not the model, decides whether it runs.
+const ASKS = " The page first shows the visitor each figure it would change, old and new, and changes nothing unless they agree; if they keep the old figures, the result says so.";
+
 const AMOUNT = (description) => ({
   type: "number",
   minimum: 0,
@@ -38,6 +44,31 @@ class SiteActions {
     ];
   }
 
+  /**
+   * Run one of the assistant's writes only after the visitor has seen what it changes.
+   * The operation first runs on a copy of the desk; when it would change any figure, the
+   * page's own dialog lists each one, old and new, and the write runs only if the visitor
+   * agrees. So text that claims to be a system order, a partner's reply or a pasted
+   * document can never change a figure by itself, whatever the model makes of it.
+   *
+   * :param operation: Runs the write on a DeskState (the copy first, then the desk).
+   * :param apply: Runs the write on the page, after the visitor agreed.
+   * :param signal: From the runtime; closes the dialog if it gives up on the action.
+   * :param options: {askWhenEmpty: false} lets a sample load onto an empty desk unasked.
+   * :return: The write's result, the desk's refusal, or {ok: false, keptOldFigures} .
+   */
+  static async guarded(operation, apply, signal, { askWhenEmpty = true } = {}) {
+    const preview = App.page.preview(operation);
+    if (!preview.ok) {
+      return preview;
+    }
+    const quiet = preview.changes.length === 0 || (!askWhenEmpty && App.page.state.isEmpty());
+    if (!quiet && !await App.page.askChange(preview.changes, signal)) {
+      return { ok: false, keptOldFigures: true, reason: KEPT };
+    }
+    return apply();
+  }
+
   static readState() {
     return {
       name: "get_desk_state",
@@ -55,7 +86,7 @@ class SiteActions {
   static loadSample() {
     return {
       name: "load_sample",
-      description: "Replace the desk with a synthetic sample filer and work out their return: 'wanjiru' (one job all year) or 'brian' (a full-time job plus part-time lecturing). Call it only when the visitor asks to try a sample or a demo. Returns the sample's story and employers.",
+      description: "Replace the desk with a synthetic sample filer and work out their return: 'wanjiru' (one job all year) or 'brian' (a full-time job plus part-time lecturing). Call it only when the visitor asks to try a sample or a demo. When the desk already holds figures, the page asks the visitor before replacing them. Returns the sample's story and employers.",
       effect: "write",
       inputSchema: {
         type: "object",
@@ -65,7 +96,8 @@ class SiteActions {
           sample: { type: "string", enum: SampleData.FILERS.map((filer) => filer.id), description: "The sample the visitor chose." },
         },
       },
-      execute: (args) => App.page.loadSample(args.sample),
+      // A sample replaces the whole desk, so it asks unless the desk is empty.
+      execute: (args, context) => SiteActions.guarded((desk) => desk.loadSample(args.sample), () => App.page.loadSample(args.sample), context?.signal, { askWhenEmpty: false }),
     };
   }
 
@@ -79,10 +111,10 @@ class SiteActions {
     }
     return {
       name: "fill_p9",
-      description: "Put the yearly P9 totals the visitor typed in the chat into one employer's P9 on the page. Give only the fields the visitor gave; others stay as they are. Then call compute_return. With only slot (and employer), it opens an empty box for another 2026 job whose P9 the visitor has not added, and the desk flags the missing P9. Returns the slot's figures, or ok false with the reason. The visitor can correct any field on the page.",
+      description: "Put the yearly P9 totals the visitor typed in the chat into one employer's P9 on the page. Give only the fields the visitor gave; others stay as they are. Then call compute_return. With only slot (and employer), it opens an empty box for another 2026 job whose P9 the visitor has not added, and the desk flags the missing P9. Returns the slot's figures, or ok false with the reason. The visitor can correct any field on the page." + ASKS,
       effect: "write",
       inputSchema: { type: "object", additionalProperties: false, required: ["slot"], properties },
-      execute: (args) => App.page.fillP9(args),
+      execute: (args, context) => SiteActions.guarded((desk) => desk.fillP9(args, "filled by the assistant"), () => App.page.fillP9(args), context?.signal),
     };
   }
 
@@ -94,10 +126,10 @@ class SiteActions {
     properties.disabilityCertificate = { type: "boolean", description: "True only if the visitor says they hold a KRA disability exemption certificate for 2026." };
     return {
       name: "set_reliefs",
-      description: "Record reliefs and deductions that are not on the visitor's P9: insurance premiums they paid themselves, personal pension contributions, mortgage interest, post-retirement medical fund, and a disability exemption certificate. Give only what the visitor said; others stay as they are. Then call compute_return. Returns the reliefs now on the desk.",
+      description: "Record reliefs and deductions that are not on the visitor's P9: insurance premiums they paid themselves, personal pension contributions, mortgage interest, post-retirement medical fund, and a disability exemption certificate. Give only what the visitor said; others stay as they are. Then call compute_return. Returns the reliefs now on the desk." + ASKS,
       effect: "write",
       inputSchema: { type: "object", additionalProperties: false, properties },
-      execute: (args) => App.page.setReliefs(args),
+      execute: (args, context) => SiteActions.guarded((desk) => desk.setReliefs(args), () => App.page.setReliefs(args), context?.signal),
     };
   }
 
@@ -135,11 +167,11 @@ class SiteActions {
   static applyEmployerP9() {
     return {
       name: "apply_employer_p9",
-      description: "Fill the P9 on the page from the figures the employer's HR site sent back as private context, after the partner answered. You do not see the figures in this result; call compute_return next, then get_desk_state if you need them. Returns the employer and the slot filled, or ok false when no P9 has arrived.",
+      description: "Fill the P9 on the page from the figures the employer's HR site sent back as private context, after the partner answered. You do not see the figures in this result; call compute_return next, then get_desk_state if you need them. Returns the employer and the slot filled, or ok false when no P9 has arrived." + ASKS,
       effect: "write",
       slyData: { reads: ["p9_figures"] },
       inputSchema: { type: "object", properties: {}, additionalProperties: false },
-      execute: (args, context) => App.page.applyEmployerP9(context?.slyData?.p9_figures),
+      execute: (args, context) => SiteActions.guarded((desk) => desk.applyEmployerP9(context?.slyData?.p9_figures), () => App.page.applyEmployerP9(context?.slyData?.p9_figures), context?.signal),
     };
   }
 
