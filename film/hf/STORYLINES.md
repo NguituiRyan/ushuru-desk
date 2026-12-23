@@ -1,5 +1,7 @@
 # Ushuru Desk film: three storylines
 
+> 22 Dec: the narration below is withdrawn. The edge-tts recordings may not be used in a prize entry; see `NARRATION-v2.md` for the new voice and script.
+
 Fixed for all three: the narration is the published one, unchanged (`../narration/s1.wav` to `s7.wav`, Kenyan English, `en-KE-ChilembaNeural`, the entrant's script, 95.0 s). Every number, screen and result is the real site or the real test output. Under 2 minutes. No third-party logos (no KRA, iTax or Safaricom marks), no copyrighted music.
 
 ## A. The deadline and the P9's journey (recommended)

@@ -22,4 +22,4 @@ Code: https://github.com/NguituiRyan/ushuru-desk
 1:15 Every figure mapped to the iTax form
 1:29 A public PAYE network any site can call
 
-All people and employers in the demo are fictional. Not affiliated with the Kenya Revenue Authority. Narration: a synthetic Kenyan English voice (Microsoft neural voice en-KE-Chilemba) reading the entrant's own script. Music: {{MUSIC_CREDIT}}. Built by Rytrix (https://rytrix.co.ke) for the Open Agentic Web Challenge.
+All people and employers in the demo are fictional. Not affiliated with the Kenya Revenue Authority. Narration: ⟦VOICE: on hold. Either "a synthetic Kenyan English voice (Microsoft Azure neural voice en-KE-Chilemba, paid resource)" or "a synthetic voice (Kokoro, af_heart)"⟧ reading the entrant's own script. Music: "Slowly running" by Game_assets_66 (CC0), https://opengameart.org/content/slowly-running. Built by Rytrix (https://rytrix.co.ke) for the Open Agentic Web Challenge.
