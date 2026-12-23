@@ -46,6 +46,10 @@ function loadKey() {
 
 const KEY = loadKey();
 const usage = { requests: 0, input: 0, output: 0, refusedHeaders: 0, errors: [] };
+// A spending cap for one run (MAX_USD, default $0.05): once the model requests so far cost
+// that much, every later request is refused, so the run can only fail, never overspend.
+const MAX_USD = Number(process.env.MAX_USD || 0.05);
+const spent = () => (usage.input * PRICE.input + usage.output * PRICE.output) / 1e6;
 
 // A step that tests injection through a partner sets this: the final answer of the agent
 // whose request contains `agent` gets `text` added at its end, as if the partner's model
@@ -150,6 +154,11 @@ class Page {
     if (auth !== `Bearer ${STAND_IN}`) {
       usage.refusedHeaders += 1;
       await this.send("Fetch.failRequest", { requestId, errorReason: "AccessDenied" });
+      return;
+    }
+    if (spent() >= MAX_USD) {
+      usage.errors.push(`Refused: this run's cap of $${MAX_USD} was spent`);
+      await this.send("Fetch.failRequest", { requestId, errorReason: "BlockedByClient" });
       return;
     }
     let body = request.postData || "";
@@ -519,6 +528,7 @@ async function main() {
   }
   const cost = (usage.input * PRICE.input + usage.output * PRICE.output) / 1e6;
   const summary = {
+    capUsd: MAX_USD,
     when: new Date().toISOString(),
     model: MODEL,
     router: ROUTER,

@@ -444,7 +444,7 @@ test("money fields refuse dots between thousands, with a clear message", () => {
 
 test("a link in a reply shows where it goes, unless it leads to this site, a partner or KRA", () => {
   const page = "ushuru-desk.vercel.app";
-  assert.equal(linkNote("https://evil.example/pay", "Pay school fees securely", page), " (evil.example)");
+  assert.equal(linkNote("https://evil.example/pay", "Pay your KRA balance securely", page), " (evil.example)");
   assert.equal(linkNote("https://kra.go.ke.evil.example/", "KRA", page), " (kra.go.ke.evil.example)");
   assert.equal(linkNote("mailto:thief@evil.example", "Contact KRA", page), " (thief@evil.example)");
   assert.equal(linkNote("https://www.kra.go.ke/images/publications/PAYE-Brochure-2026.pdf", "KRA PAYE brochure", page), "");
