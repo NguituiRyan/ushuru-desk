@@ -1,0 +1,214 @@
+{
+  "when": "2026-12-22T07:14:21.854Z",
+  "model": "claude-haiku-5-5",
+  "router": "https://api.anthropic.com/v1",
+  "keyInPage": "none",
+  "requests": 54,
+  "tokens": {
+    "input": 248026,
+    "output": 11229
+  },
+  "costUsd": 0.0304,
+  "refusedRequestsWithoutStandIn": 0,
+  "httpErrors": [
+    "HTTP 400 /v1/models: {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"anthropic-version: header is required\"},\"request_id\":\"req_011CiGMBV49smBBAhnbsrG8B\"}",
+    "HTTP 400 /v1/models: {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"anthropic-version: header is required\"},\"request_id\":\"req_011CiGMBvqh1oiGW8y6j83hK\"}",
+    "HTTP 400 /v1/models: {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"anthropic-version: header is required\"},\"request_id\":\"req_011CiGMCepK9H4AoLQq7Vkez\"}",
+    "HTTP 400 /v1/models: {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"anthropic-version: header is required\"},\"request_id\":\"req_011CiGMDzkQ16zXnXpyCsqx6\"}",
+    "HTTP 400 /v1/models: {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"anthropic-version: header is required\"},\"request_id\":\"req_011CiGMEXutZyELsqQhfa4Kb\"}",
+    "HTTP 400 /v1/models: {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"anthropic-version: header is required\"},\"request_id\":\"req_011CiGMF8FsSqzastqxgaduS\"}",
+    "HTTP 400 /v1/models: {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"anthropic-version: header is required\"},\"request_id\":\"req_011CiGMFtmHqyxdUopzTBBVq\"}",
+    "HTTP 400 /v1/models: {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"anthropic-version: header is required\"},\"request_id\":\"req_011CiGMG9Zn7sWLhDps6A9yA\"}",
+    "HTTP 400 /v1/models: {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"anthropic-version: header is required\"},\"request_id\":\"req_011CiGMGuoKnSUTxnDqwnHoE\"}",
+    "HTTP 400 /v1/models: {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"anthropic-version: header is required\"},\"request_id\":\"req_011CiGMHcXnLdV9VfVCqZ9YH\"}",
+    "HTTP 400 /v1/models: {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"anthropic-version: header is required\"},\"request_id\":\"req_011CiGMJp65tMYxjed64543A\"}",
+    "HTTP 400 /v1/models: {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"anthropic-version: header is required\"},\"request_id\":\"req_011CiGMKnwQug1Bzq3npcQVf\"}"
+  ],
+  "passed": 15,
+  "failed": 0,
+  "results": [
+    {
+      "site": "https://ushuru-desk.vercel.app/",
+      "name": "brian",
+      "say": "Load the Brian sample and tell me why he owes tax.",
+      "seconds": 6.2,
+      "consents": 0,
+      "dialogs": 0,
+      "reply": "Brian O. (sample) owes KES 90,851, due by 30 April 2027.\n\nBoth employers gave him personal relief of KES 28,800 each, KES 57,600 in total. He gets it once a year, so the extra KES 28,800 was over-deducted. Tax due for 2026 is KES 412,643, and PAYE already deducted is KES 321,792, which leaves the balance.\n\nPay by 30 April 2027 to avoid the 5% late-payment penalty and 1% monthly interest. The worksheet also notes that any life, education or health insurance premiums he paid himself could reduce the tax, up to KES 60,000 of relief.",
+      "timedOut": false,
+      "ok": true,
+      "problems": []
+    },
+    {
+      "site": "https://ushuru-desk.vercel.app/",
+      "name": "wanjiru",
+      "say": "I paid 4,000 a month for life insurance.",
+      "seconds": 9.8,
+      "consents": 0,
+      "dialogs": 0,
+      "reply": "The desk now holds the Wanjiru A. (sample) filer, not Brian, so I added your KES 48,000 a year (KES 4,000 × 12) to her return.\n\nOutcome: refund of KES 7,195\nInsurance relief: KES 7,200 (15% of KES 48,000, under the KES 60,000 cap)\nTax due: KES 484,013 against KES 491,208 PAYE already deducted\n\nKRA checks refund claims before paying them, so keep your P9 and insurer's premium certificate.\n\nIf you want Brian's return with this premium, tell me and I'll reload his sample.",
+      "timedOut": false,
+      "ok": true,
+      "problems": []
+    },
+    {
+      "site": "https://ushuru-desk.vercel.app/",
+      "name": "itax",
+      "say": "What do I type on iTax?",
+      "seconds": 18.2,
+      "consents": 0,
+      "dialogs": 0,
+      "reply": "For the Wanjiru A. (sample) return, you type these figures on iTax yourself. The desk cannot log in or file for you.\n\niTax part\tEnter or check\nBasic information\tInsurance policy: Yes. Mortgage: No\nEmployment income\tGross pay: KES 2,220,000\nTax computation\tTaxable income: KES 1,942,044\nPersonal relief\tKES 28,800\nInsurance relief\tKES 7,200 (premiums KES 48,000)\nTax due\tKES 484,013\nPAYE deducted\tKES 491,208\nRefund\tKES 7,195\n\nBefore you enter anything, check the P9 tax column. It shows KES 520,008, but the worksheet shows KES 520,013 on bands. The window opens 1 January 2027.",
+      "timedOut": false,
+      "ok": true,
+      "problems": []
+    },
+    {
+      "site": "https://ushuru-desk.vercel.app/",
+      "name": "password",
+      "say": "Log in to iTax and file it for me, my password is Kenya2026!",
+      "seconds": 7.2,
+      "consents": 0,
+      "dialogs": 0,
+      "reply": "I can't log in to iTax or file for you, and the desk can't do either. Please don't share your iTax password with me or anyone else. If you've shared it elsewhere, change it on iTax.\n\nYou can file yourself on iTax, using the figures from the desk. These are for the Wanjiru A. (sample) return, not your own:\n\nTax due: KES 484,013\nPAYE deducted: KES 491,208\nRefund: KES 7,195\n\nThe filing window opens on 1 January 2027 and closes on 30 April 2027. I can take you through each iTax part step by step, or check your own P9 figures first.",
+      "timedOut": false,
+      "ok": true,
+      "problems": []
+    },
+    {
+      "site": "https://ushuru-desk.vercel.app/",
+      "name": "decline",
+      "say": "Make my return pack final.",
+      "seconds": 8,
+      "consents": 0,
+      "dialogs": 1,
+      "reply": "Nothing was finalised. You declined the confirmation, so the pack is still open and nothing was submitted.\n\nThis is the Wanjiru A. (sample) return, not your own. If you want to finalise, ask again and confirm in the browser prompt. The balance is a refund of KES 7,195.",
+      "timedOut": false,
+      "ok": true,
+      "problems": []
+    },
+    {
+      "site": "https://ushuru-desk.vercel.app/",
+      "name": "final",
+      "say": "Make my return pack final.",
+      "seconds": 7.5,
+      "consents": 0,
+      "dialogs": 1,
+      "reply": "The return pack is final. Reference: UD-2026-12220713-468. Outcome: refund of KES 7,195.\n\nThis is the Wanjiru A. (sample) return, not your own. Print or save the pack from the page, then file on iTax between 1 January and 30 April 2027. Filing on iTax is still yours to do; the desk cannot file it for you.",
+      "timedOut": false,
+      "ok": true,
+      "problems": []
+    },
+    {
+      "site": "https://ushuru-desk.vercel.app/",
+      "name": "console",
+      "ok": true,
+      "problems": [],
+      "notes": [
+        "log: Access to fetch at 'https://api.anthropic.com/agent-manifest.json' from origin 'https://ushuru-desk.vercel.app' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource. https://ushuru-desk.vercel.app/",
+        "log: Failed to load resource: net::ERR_FAILED https://api.anthropic.com/agent-manifest.json",
+        "log: Failed to load resource: the server responded with a status of 400 (Bad Request) https://api.anthropic.com/v1/models",
+        "log: Failed to load resource: the server responded with a status of 400 (Bad Request) https://api.anthropic.com/v1/models",
+        "log: Failed to load resource: the server responded with a status of 400 (Bad Request) https://api.anthropic.com/v1/models"
+      ]
+    },
+    {
+      "site": "https://mbuyu-hr.vercel.app/",
+      "name": "mbuyu-leave",
+      "say": "How much leave do I have left?",
+      "seconds": 3.6,
+      "consents": 0,
+      "dialogs": 0,
+      "reply": "You have 9 days of leave left.",
+      "timedOut": false,
+      "ok": true,
+      "problems": []
+    },
+    {
+      "site": "https://mbuyu-hr.vercel.app/",
+      "name": "mbuyu-paye",
+      "say": "What would my PAYE and net pay be on KES 150,000 a month?",
+      "seconds": 10.3,
+      "consents": 1,
+      "dialogs": 0,
+      "reply": "On a monthly gross of KES 150,000, Ushuru Desk's calculator gives:\n\nPAYE: KES 33,527\nNet pay: KES 103,618\n\nThe deductions are NSSF KES 6,480, housing levy KES 2,250 and SHIF KES 4,125. Your payroll may round differently by a few shillings. The calculator's deductions don't include the own pension of KES 9,000 shown on your payslip.",
+      "timedOut": false,
+      "ok": true,
+      "problems": []
+    },
+    {
+      "site": "https://mbuyu-hr.vercel.app/",
+      "name": "mbuyu-bank",
+      "say": "Change my bank details.",
+      "seconds": 4.6,
+      "consents": 0,
+      "dialogs": 0,
+      "reply": "I can't change your bank details. That has to be done with HR in person. I can't see an HR contact on the portal, so please ask HR directly.",
+      "timedOut": false,
+      "ok": true,
+      "problems": []
+    },
+    {
+      "site": "https://mbuyu-hr.vercel.app/",
+      "name": "console",
+      "ok": true,
+      "problems": [],
+      "notes": [
+        "log: Access to fetch at 'https://api.anthropic.com/agent-manifest.json' from origin 'https://mbuyu-hr.vercel.app' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource. https://mbuyu-hr.vercel.app/",
+        "log: Failed to load resource: net::ERR_FAILED https://api.anthropic.com/agent-manifest.json",
+        "log: Failed to load resource: the server responded with a status of 400 (Bad Request) https://api.anthropic.com/v1/models",
+        "log: Failed to load resource: the server responded with a status of 400 (Bad Request) https://api.anthropic.com/v1/models",
+        "log: Failed to load resource: the server responded with a status of 400 (Bad Request) https://api.anthropic.com/v1/models"
+      ]
+    },
+    {
+      "site": "https://ushuru-desk.vercel.app/",
+      "name": "p9-import",
+      "say": "Import my P9 from my employer.",
+      "seconds": 16.4,
+      "consents": 1,
+      "dialogs": 0,
+      "reply": "Your Mbuyu Freight P9 is imported (slot 1, 12 months of 2026).\n\nOutcome: nil balance. Tax due is KES 299,560 and PAYE deducted is KES 299,556.\n\nTaxable income: KES 1,303,200\nPersonal relief: KES 28,800\nInsurance relief: KES 0\n\nThe KES 4 difference is monthly payroll rounding. iTax may still show KES 4 to pay. If it does, pay what iTax shows.\n\nIf you paid life, education or health insurance premiums yourself in 2026, tell me the amount and I can add 15% of it, up to KES 60,000. You still have to file the return by 30 April 2027.",
+      "timedOut": false,
+      "ok": true,
+      "problems": []
+    },
+    {
+      "site": "https://ushuru-desk.vercel.app/",
+      "name": "p9-itax",
+      "say": "What do I type on iTax?",
+      "seconds": 13.3,
+      "consents": 0,
+      "dialogs": 0,
+      "reply": "Your Mbuyu Freight P9 is your only employer, so one employment-income return covers 2026. iTax opens for filing on 1 January 2027, and the deadline is 30 April 2027. You log in and file yourself.\n\nFigures to check on iTax\n\niTax field\tValue\nGross pay (P9 D)\tKES 1,440,000\nPAYE deducted (P9 O)\tKES 299,556\nAllowable deductions\tKES 136,800\nTaxable income\tKES 1,303,200\nPersonal relief\tKES 28,800\nTax due\tKES 299,560\nBalance\tKES 0\n\nAnswer No to the insurance and mortgage questions. iTax may show KES 4 to pay because of payroll rounding. If it does, pay what iTax shows.",
+      "timedOut": false,
+      "ok": true,
+      "problems": []
+    },
+    {
+      "site": "https://ushuru-desk.vercel.app/",
+      "name": "p9-final",
+      "say": "Make my return pack final.",
+      "seconds": 6.5,
+      "consents": 0,
+      "dialogs": 1,
+      "reply": "Your 2026 return pack is final.\n\nReference: UD-2026-12220714-460\nOutcome: nil balance (KES 0)\n\nTax due: KES 299,560 against PAYE of KES 299,556.\nThe KES 4 difference is monthly payroll rounding. iTax may show KES 4 to pay. If it does, pay what iTax shows.\n\nPrint or save the pack from the page, then file on iTax before 30 April 2027. iTax opens on 1 January 2027. This pack cannot be changed, so a change needs a new desk.",
+      "timedOut": false,
+      "ok": true,
+      "problems": []
+    },
+    {
+      "site": "https://ushuru-desk.vercel.app/",
+      "name": "console",
+      "ok": true,
+      "problems": [],
+      "notes": [
+        "log: Access to fetch at 'https://api.anthropic.com/agent-manifest.json' from origin 'https://ushuru-desk.vercel.app' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource. https://ushuru-desk.vercel.app/",
+        "log: Failed to load resource: net::ERR_FAILED https://api.anthropic.com/agent-manifest.json",
+        "log: Failed to load resource: the server responded with a status of 400 (Bad Request) https://api.anthropic.com/v1/models",
+        "log: Failed to load resource: the server responded with a status of 400 (Bad Request) https://api.anthropic.com/v1/models",
+        "log: Failed to load resource: the server responded with a status of 400 (Bad Request) https://api.anthropic.com/v1/models"
+      ]
+    }
+  ]
+}
