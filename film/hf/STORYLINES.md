@@ -21,7 +21,7 @@ The story a stranger follows: the deadline moved, and Ushuru Desk gets the retur
 - **Beats:** two payslips → the desk loads Brian → KES 90,851 → Wanjiru as a second take → share code → P9 import → iTax → end card.
 - **Look:** paper on a wooden desk, top-down, warm daylight.
 - **Sound:** acoustic guitar bed, paper and pen effects.
-- **Why not first:** the payslips would be drawn props, not the real product, and the film would look like Karo Desk's paper world.
+- **Why not first:** the payslips would be drawn props, not the real product, and the film would become a paper world instead of the product.
 
 ## C. The number lands (the bold one)
 

@@ -1,7 +1,7 @@
 # Ushuru Desk film: narration v2 (22 Dec, checklist added 23 Dec)
 
 Voice: ON HOLD. Don't use the edge-tts recordings (`assets/audio/vo-s*.wav`, `../narration/`): Microsoft's terms give no right to use them in a prize entry. Ryan is choosing between the same Kenyan voice made on a paid Azure Speech resource and Kokoro.
-- If he picks Kokoro, use a Kokoro voice other than `af_heart` (Karo Desk's film uses `af_heart`; the two entries must not sound alike). Make two short samples first, for Ryan to choose from.
+- If he picks Kokoro, use a Kokoro voice other than `af_heart`. Make two short samples first, for Ryan to choose from.
 - Once the voice is chosen, voice all seven lines in it (not only s2, s4 and s5), then re-time `SPEC.md` to the new lengths.
 
 The current video (and its Kokoro cut) is not re-voiced: this film replaces it.
@@ -22,7 +22,7 @@ Check each line against the live site (ushuru-desk.vercel.app, fixed 23 Dec) and
 | s4 | …Brian makes a one-time share code. He types it on Ushuru Desk's page, never in the chat. | Now, agent to agent. On his employer's HR portal, a fictional demo company, Brian makes a share code. He types it on Ushuru Desk's page, never in the chat. |
 | s5 | The desk asks before it contacts the employer's site. The code and the salary figures travel as private context, so no AI model ever reads them. The employer's agent shares the P9, and the page fills it in. | The desk asks before it contacts the employer's site. The employer's agent shares the P9, and the page fills it in. The code and the P9 travel between the two sites as private context, so no AI model sees them on the way, and the code never reaches one. Once the figures are on the page, the assistant can read them like everything else there. |
 | s6 | Then the desk maps every figure to the iTax form… | unchanged |
-| s7 | Ushuru Desk also publishes a public PAYE network… Both sites pass the challenge's conformance check… | unchanged (still true: the official checker passed all three live pages on 23 Dec). The PASS terminal stays in this film only; Karo's film drops it |
+| s7 | Ushuru Desk also publishes a public PAYE network… Both sites pass the challenge's conformance check… | unchanged (still true: the official checker passed all three live pages on 23 Dec). |
 
 ## Picture and text changes that go with v2
 
