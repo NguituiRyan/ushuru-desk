@@ -244,7 +244,7 @@ function deskStep(tools, request, done) {
     if (!applied.result?.ok) return say(`The employer's site answered, but: ${applied.result?.reason}`);
     const computed = doneWith(done, "website_compute_return");
     if (!computed) return call("website_compute_return");
-    return say(`Imported your 2026 P9 from **${applied.result.employer}** into employer ${applied.result.slot}. The share code and your salary figures came as private context: no AI model saw them.\n\n${describeWorksheet(computed.result)}${DEMO_NOTE}`);
+    return say(`Imported your 2026 P9 from **${applied.result.employer}** into employer ${applied.result.slot}. The share code and your P9 came as private context, so no AI model saw them on the way; now the figures are on the page, the assistant reads them like the rest of the page.\n\n${describeWorksheet(computed.result)}${DEMO_NOTE}`);
   }
   if (intent === "itax") {
     if (!desk.worksheet) return say("There is no worksheet yet. Load a sample or add your P9 first, then ask again.");
@@ -368,9 +368,9 @@ function employerStep(tools, request, done) {
     if (!created) return call("website_create_share_code");
     if (created.status === "cancelled") return say("OK, no share code was made.");
     if (!created.result?.ok) return say(created.result?.reason || created.text);
-    return say(`Your one-time P9 share code is on the page, under **P9 for 2026**. Copy it into Ushuru Desk's "Import from your employer" box, not into this chat. (In this demo each person's code is fixed; a real portal would make a new one each time.)`);
+    return say(`Your P9 share code is on the page, under **P9 for 2026**. Copy it into Ushuru Desk's "Import from your employer" box, not into this chat. (In this demo each person's code is fixed and works again; a real portal would make a new one each time.)`);
   }
-  return say(`I'm the Mbuyu Freight HR assistant. Mbuyu Freight is a fictional demo company. I can show your payslips and leave, make a one-time P9 share code for your tax return, and ask Ushuru Desk for your PAYE and net pay. Try: **Make a P9 share code** or **What is my net pay?**${HELP_NOTE}`);
+  return say(`I'm the Mbuyu Freight HR assistant. Mbuyu Freight is a fictional demo company. I can show your payslips and leave, make a P9 share code for your tax return, and ask Ushuru Desk for your PAYE and net pay. Try: **Make a P9 share code** or **What is my net pay?**${HELP_NOTE}`);
 }
 
 /**

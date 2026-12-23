@@ -93,8 +93,39 @@ export class DeskState {
       this.result = null;
       return;
     }
-    const computed = TaxEngine.computeReturn(this.employers, this.reliefs);
+    const computed = TaxEngine.computeReturn(this.employers, this.reliefs, { employersExpected: this.employersExpected() });
     this.result = computed.ok ? computed : null;
+  }
+
+  /**
+   * How many employers the filer had in 2026, as far as the page knows: a sample filer's
+   * own count, or the employer boxes on the page when there are two or more and one has
+   * no pay yet (the visitor opened a box for another job).
+   *
+   * :return: The number, or null when the page does not know.
+   */
+  employersExpected() {
+    const sample = SampleData.FILERS.find((filer) => filer.id === this.filer.sample);
+    const withPay = this.employers.filter((p9) => p9.grossPay > 0).length;
+    const opened = this.employers.length > 1 && this.employers.length > withPay ? this.employers.length : 0;
+    return Math.max(sample ? sample.employers.length : 0, opened) || null;
+  }
+
+  /**
+   * How many employers are on the page, for the agents.
+   *
+   * :return: The employer boxes, those with P9 pay, the filer's employers in the year when
+   *   the page knows them, and whether the page says there was only one.
+   */
+  employerCount() {
+    const withP9Pay = this.employers.filter((p9) => p9.grossPay > 0).length;
+    const inYear = this.employersExpected();
+    return {
+      onPage: this.employers.length,
+      withP9Pay,
+      inYear,
+      onlyEmployer: inYear === 1 && withP9Pay === 1,
+    };
   }
 
   /**
@@ -111,6 +142,8 @@ export class DeskState {
       filingWindow: `${TaxRules.FILING_OPENS} to ${TaxRules.FILING_DEADLINE}`,
       filerLoaded: !!this.employers.length,
       sampleFiler: this.filer.sample,
+      // inYear is null when the page does not know how many employers the filer had.
+      employerCount: this.employerCount(),
       employers: this.employers.map((p9, index) => ({
         slot: index + 1,
         employer: p9.employer,
@@ -124,7 +157,7 @@ export class DeskState {
       employerImport: {
         employerSite: (EMPLOYER_SITES.find((site) => site.id === this.employerLink.site) || {}).name || null,
         shareCodeEntered: !!this.employerLink.shareCode,
-        how: "The visitor types the one-time P9 share code from their employer's HR site into the 'Import from your employer' box on this page. Agents never see the code.",
+        how: "The visitor types the P9 share code from their employer's HR site into the 'Import from your employer' box on this page. Agents never see the code.",
       },
       samples: SampleData.FILERS.map((filer) => ({ id: filer.id, name: filer.name, story: filer.story })),
       notSupported: [
@@ -155,6 +188,8 @@ export class DeskState {
       payeDeducted: result.payeDeducted,
       // Only when tax due and PAYE differ by payroll rounding the balance leaves out.
       ...(result.roundingNote ? { roundingDifference: result.roundingDifference, roundingNote: result.roundingNote } : {}),
+      // Only with two or more P9s: what each employer treating its job as the only one added.
+      ...(result.twoJobs ? { twoJobs: { extraPersonalRelief: result.twoJobs.extraPersonalRelief, bandEffect: result.twoJobs.bandEffect, other: result.twoJobs.other, total: result.twoJobs.total } } : {}),
       lines: result.lines.map((line) => ({ label: line.label, amount: line.amount, rule: line.rule })),
       findings: result.findings.map((finding) => finding.message),
     };
@@ -282,7 +317,7 @@ export class DeskState {
    * :return: The worksheet, or a refusal.
    */
   computeReturn() {
-    const computed = TaxEngine.computeReturn(this.employers, this.reliefs);
+    const computed = TaxEngine.computeReturn(this.employers, this.reliefs, { employersExpected: this.employersExpected() });
     if (!computed.ok) {
       return computed;
     }
@@ -375,7 +410,7 @@ export class DeskState {
       return { ok: false, reason: "Choose your employer in the Import from your employer box first." };
     }
     if (!this.employerLink.shareCode) {
-      return { ok: false, reason: "Type the one-time P9 share code from your employer's HR site in the Import from your employer box on this page. Do not type it in the chat." };
+      return { ok: false, reason: "Type the P9 share code from your employer's HR site in the Import from your employer box on this page. Do not type it in the chat." };
     }
     return {
       ok: true,

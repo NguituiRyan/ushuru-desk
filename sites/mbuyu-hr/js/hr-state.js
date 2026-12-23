@@ -81,7 +81,7 @@ export class HrState {
         year: Payroll.YEAR,
         status: "ready",
         shareCodeShownOnPage: this.codesShown.includes(me.id),
-        how: "The employee makes a one-time P9 share code on this page and types it into their tax site's import box. The code never goes in a chat.",
+        how: "The employee makes a P9 share code on this page and types it into their tax site's import box. The code never goes in a chat.",
       },
       taxSite: { name: "Ushuru Desk", link: "https://ushuru-desk.vercel.app/" },
       notSupported: [
@@ -102,7 +102,7 @@ export class HrState {
   }
 
   /**
-   * Show the signed-in employee their one-time P9 share code on the page.
+   * Show the signed-in employee their P9 share code on the page.
    *
    * :return: What happened, never the code itself, or a refusal.
    */

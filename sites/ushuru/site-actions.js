@@ -41,7 +41,7 @@ class SiteActions {
   static readState() {
     return {
       name: "get_desk_state",
-      description: "Read the desk: today's date, the tax year and filing window, each employer's P9 figures and where they came from, the reliefs entered, the worked-out return (outcome, balance, lines and findings) if any, the final return pack if made, whether an employer share code is typed in, the sample filers, and what the desk cannot do. Never contains names, KRA PINs or share codes. Changes nothing. Call it first in each turn: the visitor can also change the page.",
+      description: "Read the desk: today's date, the tax year and filing window, employerCount (employer boxes on the page, how many have P9 pay, how many employers the filer had when the page knows, and onlyEmployer), each employer's P9 figures and where they came from, the reliefs entered, the worked-out return (outcome, balance, lines and findings) if any, the final return pack if made, whether an employer share code is typed in, the sample filers, and what the desk cannot do. Never contains names, KRA PINs or share codes. Changes nothing. Call it first in each turn: the visitor can also change the page.",
       effect: "read",
       inputSchema: { type: "object", properties: {}, additionalProperties: false },
       execute: () => App.page.readState(),
@@ -79,7 +79,7 @@ class SiteActions {
     }
     return {
       name: "fill_p9",
-      description: "Put the yearly P9 totals the visitor typed in the chat into one employer's P9 on the page. Give only the fields the visitor gave; others stay as they are. Then call compute_return. Returns the slot's figures, or ok false with the reason. The visitor can correct any field on the page.",
+      description: "Put the yearly P9 totals the visitor typed in the chat into one employer's P9 on the page. Give only the fields the visitor gave; others stay as they are. Then call compute_return. With only slot (and employer), it opens an empty box for another 2026 job whose P9 the visitor has not added, and the desk flags the missing P9. Returns the slot's figures, or ok false with the reason. The visitor can correct any field on the page.",
       effect: "write",
       inputSchema: { type: "object", additionalProperties: false, required: ["slot"], properties },
       execute: (args) => App.page.fillP9(args),
@@ -104,7 +104,7 @@ class SiteActions {
   static computeReturn() {
     return {
       name: "compute_return",
-      description: "Work out the 2026 return from the figures on the desk with the site's own code and show it on the page: taxable income, tax by band, reliefs, tax due, PAYE paid and the balance (outcome refund_due, tax_to_pay or nil_balance), each line with its rule, plus findings such as double personal relief. Returns the worksheet, or ok false when a P9 is missing. Report its numbers exactly; never do the sums yourself. When the worksheet has a roundingNote, tax due and PAYE differ by under KES 50 of monthly payroll rounding (the P9's tax charged, column L, can differ from the worksheet's tax by the same amount) and the balance is 0 on purpose: give the visitor that note in one line. It is not an error and does not stop the pack being made final.",
+      description: "Work out the 2026 return from the figures on the desk with the site's own code and show it on the page: taxable income, tax by band, reliefs, tax due, PAYE paid and the balance (outcome refund_due, tax_to_pay or nil_balance), each line with its rule, plus findings such as what two jobs left to pay and why (twoJobs) or a missing P9. Returns the worksheet, or ok false when a P9 is missing. Report its numbers exactly; never do the sums yourself. When the worksheet has a roundingNote, tax due and PAYE differ by under KES 50 of monthly payroll rounding (the P9's tax charged, column L, can differ from the worksheet's tax by the same amount) and the balance is 0 on purpose: give the visitor that note in one line. It is not an error and does not stop the pack being made final.",
       effect: "write",
       inputSchema: { type: "object", properties: {}, additionalProperties: false },
       execute: () => App.page.computeReturn(),
@@ -124,7 +124,7 @@ class SiteActions {
   static employerShare() {
     return {
       name: "get_employer_share",
-      description: "Get ready to import the visitor's P9 from their employer's HR site. Reads the employer and the one-time share code the visitor typed in the page's 'Import from your employer' box, and passes the code on as private context: you never see it, so never ask for it in the chat. Returns the employer site's name and the partner tool to ask, or ok false with what the visitor must do first. Changes nothing.",
+      description: "Get ready to import the visitor's P9 from their employer's HR site. Reads the employer and the share code the visitor typed in the page's 'Import from your employer' box, and passes the code on as private context: you never see it, so never ask for it in the chat. Returns the employer site's name and the partner tool to ask, or ok false with what the visitor must do first. Changes nothing.",
       effect: "read",
       slyData: { writes: ["p9_share_code"] },
       inputSchema: { type: "object", properties: {}, additionalProperties: false },

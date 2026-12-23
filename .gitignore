@@ -9,3 +9,8 @@ scratch/
 video/out/
 video/node_modules/
 video/narration/kokoro/
+# Internal notes: kept on this computer, out of the public repo
+CHECKLIST.md
+FACTS.md
+SUBMISSION.md
+WIN-CHECK.md

@@ -15,7 +15,7 @@ class SiteActions {
     });
     actions.register({
       name: "create_share_code",
-      description: "Show the signed-in employee their one-time 2026 P9 share code on the page, so they can import their P9 into a tax site such as Ushuru Desk. The code is shown only on the page: you never see it, so never repeat or ask for it. Call it when the employee asks to share their P9 with a tax site or for a share code. Returns where the code is, or ok false with the reason, such as an HR officer being signed in.",
+      description: "Show the signed-in employee their 2026 P9 share code on the page, so they can import their P9 into a tax site such as Ushuru Desk. The code is shown only on the page: you never see it, so never repeat or ask for it. Call it when the employee asks to share their P9 with a tax site or for a share code. Returns where the code is, or ok false with the reason, such as an HR officer being signed in.",
       effect: "write",
       inputSchema: { type: "object", properties: {}, additionalProperties: false },
       execute: () => App.page.createShareCode(),

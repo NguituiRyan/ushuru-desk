@@ -1,8 +1,8 @@
 // Mbuyu Freight's staff for the demo. Every person, number and code here is made up,
 // and the page says so.
 //
-// P9 share codes: a real HR system would issue a random one-time code from its server and
-// expire it. This demo has no server, and the action bridge runs in a frame whose storage
+// P9 share codes: a real HR system would issue a new random code from its server for each
+// share and expire it. This demo has no server, and the action bridge runs in a frame whose storage
 // is kept apart from this page, so each sample employee has one fixed code that both the
 // page and the bridge know.
 

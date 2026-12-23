@@ -1,0 +1,30 @@
+# Runs the challenge's official Stage 1 checker against the live sites, on demand:
+#   gh workflow run stage1 -R NguituiRyan/ushuru-desk
+# No keys: the checker answers the page's model requests from its own script and skips its one real Otari request.
+name: stage1
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Official checker
+        run: git clone --depth 1 https://github.com/cognizant-ai-labs/agentic-web challenge
+      - name: Check the live sites
+        run: |
+          mkdir -p out
+          check() { node challenge/conformance/check_site.mjs "$2" > "out/$1.txt" 2>&1; echo "$1: exit $?" | tee -a "$GITHUB_STEP_SUMMARY"; tail -n 25 "out/$1.txt"; }
+          check conformance-ushuru-desk https://ushuru-desk.vercel.app/
+          check conformance-mbuyu-hr https://mbuyu-hr.vercel.app/
+          check conformance-paye-caller https://mbuyu-hr.vercel.app/examples/paye-caller/
+          grep -h "^Result\|^RESULT\|P[1-6]" out/*.txt | tail -n 40 >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stage1
+          path: out/*
+          retention-days: 30

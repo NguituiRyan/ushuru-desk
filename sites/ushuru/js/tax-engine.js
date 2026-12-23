@@ -100,9 +100,11 @@ export class TaxEngine {
    * :param employers: One P9 per employer in the year (at least one).
    * :param reliefs: The visitor's own reliefs and deductions (RELIEF_FIELDS keys) and
    *   disabilityCertificate.
+   * :param context: employersExpected, how many employers the filer had in the year when
+   *   the page knows it, or nothing.
    * :return: The computation, line by line, with findings for the visitor.
    */
-  static computeReturn(employers, reliefs = {}) {
+  static computeReturn(employers, reliefs = {}, context = {}) {
     if (!employers.length) {
       return { ok: false, reason: "Add the figures from at least one P9 first." };
     }
@@ -153,15 +155,20 @@ export class TaxEngine {
     if (medical) {
       lines.push({ id: "medical", label: "Less: post-retirement medical fund", amount: -medical, rule: "post_retirement_medical" });
     }
+    // Taxable income is what the bands (Third Schedule, Head B) are charged on, and tax due
+    // is the band tax less the reliefs set off against it (sections 29 to 31), so those
+    // lines cite the same rules. Gross pay and PAYE come from the P9; the rules the desk
+    // cites do not cover them, so they cite none.
     lines.push(
-      { id: "taxable", label: "Taxable income", amount: taxable, rule: null, total: true },
+      { id: "taxable", label: "Taxable income", amount: taxable, rule: "bands", total: true },
       { id: "tax", label: "Tax on taxable income (PAYE bands)", amount: banded.tax, rule: "bands" },
       { id: "personal_relief", label: "Less: personal relief (once a year)", amount: -personalRelief, rule: "personal_relief" },
       { id: "insurance_relief", label: "Less: insurance relief (15%, capped at 60,000)", amount: -insuranceRelief, rule: "insurance_relief" },
-      { id: "tax_due", label: "Tax due for 2026", amount: taxDue, rule: null, total: true },
+      { id: "tax_due", label: "Tax due for 2026", amount: taxDue, rule: "personal_relief", total: true },
       { id: "paye", label: "Less: PAYE already deducted (P9 column O)", amount: -p9.payeDeducted, rule: null },
       { id: "balance", label: balance > 0 ? "Tax to pay by 30 April 2027" : balance < 0 ? "Refund due to you" : "Balance", amount: Math.abs(balance), rule: "deadline", total: true },
     );
+    const twoJobs = TaxEngine.twoJobs(employers, p9, { tax: banded.tax, taxDue });
 
     return {
       ok: true,
@@ -179,7 +186,42 @@ export class TaxEngine {
       roundingNote: TaxEngine.roundingNote(roundingDifference),
       outcome: balance > 0 ? "tax_to_pay" : balance < 0 ? "refund_due" : "nil_balance",
       lines,
-      findings: TaxEngine.findings(employers, p9, { taxable, tax: banded.tax, insuranceRelief, own, pension, balance, roundingDifference }),
+      twoJobs,
+      findings: TaxEngine.findings(employers, p9, { taxable, tax: banded.tax, insuranceRelief, own, pension, balance, roundingDifference, twoJobs, employersExpected: context.employersExpected || null }),
+    };
+  }
+
+  /**
+   * Split what two or more jobs leave to pay into its two causes, worked out from the
+   * P9s. Each employer's payroll treats its job as the filer's only one: it gives the
+   * year's personal relief, and it taxes its pay from the 10% band up. On the return the
+   * pay is added together, so relief is given once and part of the pay falls in the
+   * higher bands.
+   *
+   * :param employers: The P9s.
+   * :param p9: Their totals.
+   * :param computed: The desk's tax on taxable income (tax) and tax due (taxDue).
+   * :return: extraPersonalRelief (relief the employers gave beyond the year's), bandEffect
+   *   (the desk's band tax less the tax the employers charged, P9 column L), other (the
+   *   rest, such as reliefs added on the desk or payroll rounding) and total (tax due less
+   *   PAYE, before the rounding limit), which the three add up to. Null with fewer than
+   *   two P9s that have pay, or when one lacks its tax charged (column L).
+   */
+  static twoJobs(employers, p9, computed) {
+    const paid = employers.filter((entry) => entry.grossPay > 0);
+    if (paid.length < 2 || paid.some((entry) => !entry.taxCharged)) {
+      return null;
+    }
+    const extraPersonalRelief = p9.personalRelief - TaxRules.PERSONAL_RELIEF;
+    const bandEffect = computed.tax - p9.taxCharged;
+    const total = computed.taxDue - p9.payeDeducted;
+    return {
+      employers: paid.length,
+      reliefGivers: paid.filter((entry) => entry.personalRelief > 0).length,
+      extraPersonalRelief,
+      bandEffect,
+      other: total - extraPersonalRelief - bandEffect,
+      total,
     };
   }
 
@@ -203,22 +245,53 @@ export class TaxEngine {
   }
 
   /**
-   * Explain, in plain words, what the visitor should know about their numbers: double
-   * personal relief from two employers, reliefs they could add, and P9s that disagree
-   * with the rules.
+   * Explain, in plain words, what the visitor should know about their numbers: what two
+   * jobs left to pay and why, a P9 that may be missing, reliefs they could add, and P9s
+   * that disagree with the rules.
    *
    * :param employers: The P9s.
    * :param p9: Their totals.
-   * :param computed: The desk's own figures.
+   * :param computed: The desk's own figures, with twoJobs and employersExpected.
    * :return: Findings, each with a kind (money, check or info) and a message.
    */
   static findings(employers, p9, computed) {
     const findings = [];
     const money = (n) => `KES ${Math.round(n).toLocaleString("en-KE")}`;
-    if (employers.length > 1 && p9.personalRelief > TaxRules.PERSONAL_RELIEF) {
+    const withPay = employers.filter((entry) => entry.grossPay > 0).length;
+    if (computed.employersExpected && withPay < computed.employersExpected) {
+      findings.push({
+        kind: "check",
+        message: `The desk has P9 figures from ${withPay} of your ${computed.employersExpected} employers in 2026. Add the missing P9: two jobs often leave tax to pay.`,
+      });
+    } else if (!computed.employersExpected && withPay === 1) {
+      findings.push({
+        kind: "info",
+        message: "If you had another job in 2026, add its P9: two jobs often leave tax to pay.",
+      });
+    }
+    const split = computed.twoJobs;
+    if (split && (split.extraPersonalRelief > 0 || split.bandEffect > 0)) {
+      const parts = [];
+      if (split.extraPersonalRelief > 0) {
+        const who = split.reliefGivers === split.employers ? "each" : `${split.reliefGivers} of them`;
+        parts.push(`${who} gave personal relief, which you get once a year (${money(split.extraPersonalRelief)} more than allowed)`);
+      }
+      if (split.bandEffect > 0) {
+        parts.push(`each started at the 10% band, though your combined pay puts part of it in the higher bands (${money(split.bandEffect)} more)`);
+      }
+      const shown = Math.max(0, split.extraPersonalRelief) + Math.max(0, split.bandEffect);
+      const rest = split.total - shown;
+      const owed = !rest && computed.balance > 0 && computed.balance === split.total;
+      let message = `Each employer taxed you as if it were your only job: ${parts.join(", and ")}. Together that is ${owed ? `the ${money(shown)} you still owe` : money(shown)}.`;
+      if (rest) {
+        message += ` Everything else on this desk, such as reliefs you added or payroll rounding, ${rest < 0 ? "takes off" : "adds"} ${money(Math.abs(rest))}.`;
+      }
+      findings.push({ kind: "money", message });
+    } else if (!split && withPay > 1 && p9.personalRelief > TaxRules.PERSONAL_RELIEF) {
+      // Without each P9's tax charged (column L), only the relief part can be worked out.
       findings.push({
         kind: "money",
-        message: `Your employers gave personal relief ${employers.length} times (${money(p9.personalRelief)} in total), but you get it once a year (${money(TaxRules.PERSONAL_RELIEF)}). That is why two jobs in one year often leave tax to pay.`,
+        message: `Your employers gave personal relief ${withPay} times (${money(p9.personalRelief)} in total), but you get it once a year (${money(TaxRules.PERSONAL_RELIEF)}): ${money(p9.personalRelief - TaxRules.PERSONAL_RELIEF)} more than allowed. Each employer also taxed its pay from the 10% band up; add each P9's tax charged (column L) to see how much that adds.`,
       });
     }
     if (!computed.own.insurancePremiums && !p9.insuranceRelief) {

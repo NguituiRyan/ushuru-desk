@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Mbuyu Freight HR — staff portal (fictional demo company)</title>
-  <meta name="description" content="The staff portal of Mbuyu Freight, a fictional demo company: payslips, leave, and a one-time P9 share code that lets an employee import their P9 into Ushuru Desk. Every person and figure here is made up.">
+  <meta name="description" content="The staff portal of Mbuyu Freight, a fictional demo company: payslips, leave, and a P9 share code that lets an employee import their P9 into Ushuru Desk. Every person and figure here is made up.">
   <link rel="agent-manifest" href="./agent-manifest.json">
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./styles.css">
@@ -69,7 +69,7 @@
         </table>
         <p class="small muted" id="hr-note" hidden>Share codes are personal: each employee makes their own. Switch to an employee in "Signed in as" to try it.</p>
         <div class="share-row">
-          <button type="button" class="primary" id="make-code">Make a one-time share code</button>
+          <button type="button" class="primary" id="make-code">Make a share code</button>
         </div>
         <div class="share-box" id="share-box" hidden>
           <p class="small"><strong>Your P9 share code</strong></p>
@@ -78,7 +78,7 @@
             <button type="button" class="secondary" id="copy-code">Copy code</button>
             <a id="ushuru-link" href="https://ushuru-desk.vercel.app/#desk" target="_blank" rel="noopener">Open Ushuru Desk</a>
           </div>
-          <p class="small muted">Type it into Ushuru Desk's "Import from your employer" box, not into a chat. Ushuru Desk's assistant then asks this site for your P9, with your OK. The code and your figures travel between the two sites as private context: no AI model reads them. In this demo each person's code is fixed; a real portal would make a new random code each time and expire it.</p>
+          <p class="small muted">Type it into Ushuru Desk's "Import from your employer" box, not into a chat. Ushuru Desk's assistant then asks this site for your P9, with your OK. The code and your P9 travel between the two sites as private context, so no AI model sees them on the way and the code never reaches one. Once your figures are on Ushuru Desk's page, its assistant can read them like everything else on that page. In this demo each person's code is fixed and works again; a real portal would make a new random code each time and expire it.</p>
         </div>
       </section>
 

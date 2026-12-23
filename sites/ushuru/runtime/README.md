@@ -252,7 +252,7 @@ That runtime has no `website_*` tools yet. Before a site switches to it, move th
 above to it and check that it offers those tools and runs a partner network on the
 caller's model and step limit.
 
-Edits for all four sites (22 December 2026), from traces of real model runs:
+Edits for both sites in this repository (22 December 2026), from traces of real model runs:
 
 - Reading which tools a partner shares never asks the visitor to open a window
   (`action-transport.js`). It used to fall back to "open the partner's window", with no

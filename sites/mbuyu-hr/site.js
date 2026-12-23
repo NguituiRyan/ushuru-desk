@@ -14,7 +14,7 @@ export class AssistantMount {
   /**
    * The first chat message once the visitor has a key: what the assistant can do here.
    */
-  static GREETING = "Habari! I'm the Mbuyu Freight HR assistant (a fictional demo company). I can read your payslips and leave, make a one-time P9 share code for your tax return, and ask Ushuru Desk's PAYE calculator about a salary with your OK. Try: Make a P9 share code.";
+  static GREETING = "Habari! I'm the Mbuyu Freight HR assistant (a fictional demo company). I can read your payslips and leave, make a P9 share code for your tax return, and ask Ushuru Desk's PAYE calculator about a salary with your OK. Try: Make a P9 share code.";
 
   /**
    * The confirmation dialog's words for each irreversible action. Name each button after

@@ -62,7 +62,7 @@
 
         <details class="import" id="import-box">
           <summary>Import from your employer <span class="tag">agent-to-agent</span></summary>
-          <p class="small">Your employer's HR site gives you a one-time P9 share code. Type it here, not in the chat. Then ask the assistant to import your P9. It asks your permission before contacting the employer's site, and the code and your salary figures travel as private context: no AI model ever reads them.</p>
+          <p class="small">Your employer's HR site gives you a P9 share code. Type it here, not in the chat. Then ask the assistant to import your P9. It asks your permission before contacting the employer's site. The code and your P9 travel between the two sites as private context, so no AI model sees them on the way and the code never reaches one. Once your figures are on this page, the assistant can read them like everything else on the page.</p>
           <div class="import-row">
             <label>Employer
               <select id="employer-site">
@@ -148,7 +148,7 @@
         </div>
         <details class="assistant-note">
           <summary>What the assistant sends, and to whom</summary>
-          <p>Your messages and this page's figures go to the AI provider you choose in AI model settings. Your name, KRA PIN and P9 share code never do: the share code and imported salary figures travel between the two sites as private context that no model reads.</p>
+          <p>Your messages and this page's figures go to the AI provider you choose in AI model settings. Your name, KRA PIN and P9 share code never do. The share code and an imported P9 travel between the two sites as private context, so no model sees them on the way; once the P9's figures are on this page, they go to the provider like the page's other figures.</p>
           <p>The assistant asks before it contacts your employer's site, and the page asks before anything that cannot be undone. With no key, a scripted demo model on this site walks through the same agents and tools.</p>
         </details>
       </section>
